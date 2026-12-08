@@ -534,8 +534,8 @@ function applyTheme(t) {
   dom.themeBtn.textContent = t === 'dark' ? '☾' : '☀';
   localStorage.setItem('perfdeck-theme', t);
   State.theme = t;
-  if (State.charts.cpu) { State.charts.cpu.destroy(); State.charts.cpu = null; initCpuChart(); }
-  if (State.charts.ram) { State.charts.ram.destroy(); State.charts.ram = null; initRamChart(); }
+  if (State.charts.cpu) { State.charts.cpu.destroy(); State.charts.cpu = null; if ($('#cpuChart')?.offsetParent) initCpuChart(); }
+  if (State.charts.ram) { State.charts.ram.destroy(); State.charts.ram = null; if ($('#ramChart')?.offsetParent) initRamChart(); }
 }
 function toggleTheme() { applyTheme(State.theme === 'dark' ? 'light' : 'dark'); }
 dom.themeBtn.addEventListener('click', toggleTheme);
@@ -546,12 +546,13 @@ dom.themeBtn.addEventListener('click', toggleTheme);
 function initHackfx() {
   const canvas = dom.canvas;
   if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const ctx = canvas.getContext('2d', { alpha: true });
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   const chars = '01{}[]<>=+-*/\\|;:$#%&@!?~ABCDEFabcdef_.';
   const fontSize = 13;
-  const spacing = 20;
+  const spacing = 22;
   let cols, rows, grid, mouseX = -9999, mouseY = -9999, t0 = performance.now();
+  let lastDraw = 0;
 
   function build() {
     canvas.width = window.innerWidth * dpr;
@@ -571,37 +572,66 @@ function initHackfx() {
   }
 
   build();
-  window.addEventListener('resize', build);
+  window.addEventListener('resize', build, { passive: true });
 
   document.addEventListener('mousemove', (e) => {
     mouseX = e.clientX; mouseY = e.clientY;
   }, { passive: true });
-  document.addEventListener('mouseleave', () => { mouseX = -9999; mouseY = -9999; });
+  document.addEventListener('mouseleave', () => { mouseX = -9999; mouseY = -9999; }, { passive: true });
+
+  function drawStatic() {
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    ctx.font = fontSize + 'px "Geist Mono", monospace';
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = 'rgba(59,130,246,0.06)';
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        ctx.fillText(grid[y * cols + x].ch, x * spacing + 4, y * spacing + 4);
+      }
+    }
+  }
 
   function frame(now) {
+    if (document.hidden || State.theme === 'light') {
+      requestAnimationFrame(frame);
+      return;
+    }
+    if (now - lastDraw < 45) {
+      requestAnimationFrame(frame);
+      return;
+    }
+    lastDraw = now;
+
     const t = now - t0;
     ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
     ctx.font = fontSize + 'px "Geist Mono", monospace';
     ctx.textBaseline = 'top';
 
+    const hasMouse = mouseX > -1000 && mouseY > -1000;
+
     for (let y = 0; y < rows; y++) {
+      const py = y * spacing + 4;
       for (let x = 0; x < cols; x++) {
         const i = y * cols + x;
         const cell = grid[i];
         const px = x * spacing + 4;
-        const py = y * spacing + 4;
 
         const pulse = 0.5 + 0.5 * Math.sin(t * 0.0008 + cell.phase);
-
-        const dx = px - mouseX, dy = py - mouseY;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        const prox = Math.max(0, 1 - dist / 170);
+        let prox = 0;
+        if (hasMouse) {
+          const dx = px - mouseX;
+          const dy = py - mouseY;
+          const distSq = dx * dx + dy * dy;
+          if (distSq < 28900) {
+            prox = Math.max(0, 1 - Math.sqrt(distSq) / 170);
+          }
+        }
 
         const alpha = 0.03 + pulse * 0.03 + prox * 0.85;
         ctx.fillStyle = 'rgba(59,130,246,' + alpha.toFixed(3) + ')';
         ctx.fillText(cell.ch, px, py);
 
-        if (Math.random() < 0.0015) {
+        if (Math.random() < 0.0008) {
           cell.ch = chars[(Math.random() * chars.length) | 0];
         }
       }
@@ -612,12 +642,7 @@ function initHackfx() {
   if (!State.reduceMotion) {
     requestAnimationFrame(frame);
   } else {
-    ctx.font = fontSize + 'px "Geist Mono", monospace';
-    ctx.textBaseline = 'top';
-    ctx.fillStyle = 'rgba(59,130,246,0.06)';
-    for (let y = 0; y < rows; y++)
-      for (let x = 0; x < cols; x++)
-        ctx.fillText(grid[y * cols + x].ch, x * spacing + 4, y * spacing + 4);
+    drawStatic();
   }
 }
 
@@ -649,7 +674,7 @@ function showSlide(n, dir = 0) {
   prevEl.classList.remove('active');
   if (dir > 0) prevEl.classList.add('exit-left');
   if (dir < 0) prevEl.classList.add('exit-right');
-  setTimeout(() => prevEl.classList.remove('exit-left', 'exit-right'), 500);
+  setTimeout(() => prevEl.classList.remove('exit-left', 'exit-right'), 350);
 
   State.current = next;
   nextEl.classList.add('active');
@@ -662,7 +687,7 @@ function showSlide(n, dir = 0) {
   dom.navTitle.textContent = nextEl.dataset.title || '';
   thumbEls.forEach((t, i) => t.classList.toggle('active', i === next));
 
-  setTimeout(() => animateCounters(nextEl), 220);
+  setTimeout(() => animateCounters(nextEl), 150);
 
   if (nextEl.querySelector('#cpuGaugeFill')) animateGauge('cpuGaugeFill', 'cpuGaugeVal', 82);
   if (nextEl.querySelector('#ramGaugeFill')) animateGauge('ramGaugeFill', 'ramGaugeVal', 68);
@@ -691,7 +716,7 @@ function animateGauge(fillId, valId, percent) {
   requestAnimationFrame(() => { fill.style.strokeDashoffset = offset; });
 
   const start = performance.now();
-  const dur = 1400;
+  const dur = 1000;
   function step(now) {
     const p = Math.min((now - start) / dur, 1);
     const eased = 1 - Math.pow(1 - p, 3);
@@ -709,7 +734,7 @@ function animateCounters(slideEl) {
     const target = parseInt(el.dataset.count, 10);
     const prefix = el.dataset.prefix || '';
     const suffix = el.dataset.suffix || '';
-    const dur = 1200;
+    const dur = 900;
     const start = performance.now();
     function step(now) {
       const p = Math.min((now - start) / dur, 1);
@@ -772,7 +797,7 @@ function initCpuChart() {
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      animation: { duration: 700, easing: 'easeOutCubic' },
+      animation: { duration: 500, easing: 'easeOutCubic' },
       plugins: {
         legend: { display: false },
         tooltip: {
@@ -820,7 +845,7 @@ function initRamChart() {
       responsive: true,
       maintainAspectRatio: false,
       cutout: '62%',
-      animation: { duration: 800, easing: 'easeOutCubic' },
+      animation: { duration: 550, easing: 'easeOutCubic' },
       plugins: {
         legend: {
           position: 'bottom',
@@ -958,7 +983,7 @@ setTimeout(() => dom.hint.classList.add('fade'), 7000);
     if (slides[start].querySelector('#ramGaugeFill')) animateGauge('ramGaugeFill', 'ramGaugeVal', 68);
     if (slides[start].querySelector('#cpuChart')) initCpuChart();
     if (slides[start].querySelector('#ramChart')) initRamChart();
-  }, 260);
+  }, 180);
 
   if (window.matchMedia('(hover: none)').matches) {
     dom.swipeHint.classList.add('show');
