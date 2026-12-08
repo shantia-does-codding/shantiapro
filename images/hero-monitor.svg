@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 130" fill="none">
+  <rect x="1" y="1" width="418" height="128" rx="12" fill="#0a0a0a" stroke="#262626"/>
+  <circle cx="18" cy="18" r="4" fill="#ef4444" opacity="0.8"/>
+  <circle cx="32" cy="18" r="4" fill="#f59e0b" opacity="0.8"/>
+  <circle cx="46" cy="18" r="4" fill="#22c55e" opacity="0.8"/>
+  <text x="398" y="21" text-anchor="end" fill="#737373" font-family="monospace" font-size="10">WINDOWS TELEMETRY // LIVE</text>
+  <line x1="1" y1="34" x2="419" y2="34" stroke="#1f1f1f"/>
+  <polyline points="20,95 60,95 80,68 96,105 114,48 132,98 155,85 190,85 210,55 228,102 246,62 265,90 310,90 330,52 348,96 375,82 400,82"
+            stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="330" cy="52" r="4" fill="#60a5fa"/>
+  <rect x="20" y="44" width="66" height="18" rx="4" fill="#111" stroke="#262626"/>
+  <text x="53" y="56" text-anchor="middle" fill="#60a5fa" font-family="monospace" font-size="9">CPU 42%</text>
+  <rect x="94" y="44" width="66" height="18" rx="4" fill="#111" stroke="#262626"/>
+  <text x="127" y="56" text-anchor="middle" fill="#22c55e" font-family="monospace" font-size="9">RAM 61%</text>
+</svg>

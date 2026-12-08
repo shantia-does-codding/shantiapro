@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 220" fill="none">
+  <rect x="1" y="1" width="458" height="218" rx="10" fill="#0a0a0a" stroke="#262626"/>
+  <rect x="1" y="1" width="458" height="28" rx="10" fill="#141414"/>
+  <text x="16" y="19" fill="#d4d4d4" font-family="monospace" font-size="11">Task Manager — Performance</text>
+  <rect x="12" y="38" width="120" height="38" rx="6" fill="#171717" stroke="#3b82f6"/>
+  <text x="22" y="54" fill="#fafafa" font-family="monospace" font-size="10" font-weight="bold">CPU</text>
+  <text x="22" y="68" fill="#60a5fa" font-family="monospace" font-size="10">78% 3.80 GHz</text>
+  <rect x="12" y="82" width="120" height="38" rx="6" fill="#111" stroke="#262626"/>
+  <text x="22" y="98" fill="#d4d4d4" font-family="monospace" font-size="10">Memory</text>
+  <text x="22" y="112" fill="#a3a3a3" font-family="monospace" font-size="10">11.4/16.0 GB</text>
+  <rect x="12" y="126" width="120" height="38" rx="6" fill="#111" stroke="#262626"/>
+  <text x="22" y="142" fill="#d4d4d4" font-family="monospace" font-size="10">Disk 0 (SSD)</text>
+  <text x="22" y="156" fill="#22c55e" font-family="monospace" font-size="10">12%  2.4 ms</text>
+  <rect x="12" y="170" width="120" height="38" rx="6" fill="#111" stroke="#262626"/>
+  <text x="22" y="186" fill="#d4d4d4" font-family="monospace" font-size="10">Ethernet</text>
+  <text x="22" y="200" fill="#a3a3a3" font-family="monospace" font-size="10">S: 1.2 R: 8.4 Mbps</text>
+  <rect x="144" y="38" width="302" height="170" rx="6" fill="#050505" stroke="#262626"/>
+  <line x1="144" y1="80" x2="446" y2="80" stroke="#171717"/>
+  <line x1="144" y1="122" x2="446" y2="122" stroke="#171717"/>
+  <line x1="144" y1="164" x2="446" y2="164" stroke="#171717"/>
+  <polyline points="150,185 180,170 210,160 240,120 270,135 300,95 330,105 360,65 390,72 420,58 440,62"
+            fill="none" stroke="#3b82f6" stroke-width="2.5"/>
+  <text x="156" y="54" fill="#737373" font-family="monospace" font-size="9">% Utilization (60 sec)</text>
+</svg>

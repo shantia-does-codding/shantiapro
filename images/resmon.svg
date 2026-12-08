@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 150" fill="none">
+  <rect x="1" y="1" width="678" height="148" rx="10" fill="#0a0a0a" stroke="#262626"/>
+  <text x="18" y="24" fill="#fafafa" font-family="monospace" font-size="11">Resource Monitor (resmon.exe) — Deep Process Telemetry</text>
+  <line x1="1" y1="34" x2="679" y2="34" stroke="#1f1f1f"/>
+  <rect x="16" y="46" width="206" height="88" rx="8" fill="#111" stroke="#262626"/>
+  <text x="30" y="68" fill="#60a5fa" font-family="monospace" font-size="11" font-weight="bold">Analyze Wait Chain</text>
+  <text x="30" y="88" fill="#a3a3a3" font-family="monospace" font-size="9.5">app.exe (PID 4120)</text>
+  <text x="30" y="104" fill="#f59e0b" font-family="monospace" font-size="9.5">↳ waiting for svchost.exe</text>
+  <text x="30" y="122" fill="#737373" font-family="monospace" font-size="8.5">Deadlock Detection</text>
+
+  <rect x="237" y="46" width="206" height="88" rx="8" fill="#111" stroke="#262626"/>
+  <text x="251" y="68" fill="#ef4444" font-family="monospace" font-size="11" font-weight="bold">Hard Faults / sec</text>
+  <text x="251" y="92" fill="#fafafa" font-family="monospace" font-size="18" font-weight="bold">148 /sec</text>
+  <text x="251" y="116" fill="#ef4444" font-family="monospace" font-size="9">Threshold &gt; 100 (RAM Pressure)</text>
+
+  <rect x="458" y="46" width="206" height="88" rx="8" fill="#111" stroke="#262626"/>
+  <text x="472" y="68" fill="#22c55e" font-family="monospace" font-size="11" font-weight="bold">Disk &amp; TCP Activity</text>
+  <text x="472" y="88" fill="#a3a3a3" font-family="monospace" font-size="9.5">C:\pagefile.sys  42 MB/s</text>
+  <text x="472" y="104" fill="#a3a3a3" font-family="monospace" font-size="9.5">TCP 10.0.1.15:445 ESTABLISHED</text>
+  <text x="472" y="122" fill="#737373" font-family="monospace" font-size="8.5">Per-File &amp; Socket Tracking</text>
+</svg>
