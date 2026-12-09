@@ -400,39 +400,7 @@
     </div>
   </div>
 
-  <!-- SLIDE 16 — CASE STUDIES -->
-  <div class="slide" data-title="مطالعه موردی">
-    <h2 class="slide-title stagger">🧪 سه مطالعه موردی واقعی</h2>
-    <div class="steps">
-      <li class="stagger"><strong>مورد ۱ — کندی صبحگاهی:</strong> هر روز صبح سیستم ۱۰ دقیقه کند است. <em>تشخیص:</em> Task Scheduler یک اسکریپت پشتیبان‌گیری سنگین در ساعت ۸ صبح اجرا می‌کند. <em>راه‌حل:</em> تغییر زمان به ۳ بامداد.</li>
-      <li class="stagger"><strong>مورد ۲ — دیسک ۱۰۰٪ بدون دلیل:</strong> هیچ فایلی در حال انتقال نیست ولی Disk Time روی ۱۰۰٪ قفل است. <em>تشخیص:</em> سرویس Windows Search در حال ایندکس مجدد است. <em>راه‌حل:</em> محدود کردن محدوده ایندکس یا غیرفعال‌سازی موقت.</li>
-      <li class="stagger"><strong>مورد ۳ — RAM تمام‌شده با برنامه‌های کم:</strong> فقط مرورگر باز است ولی RAM پر است. <em>تشخیص:</em> یک extension مخرب در مرورگر در حال مصرف حافظه است. <em>راه‌حل:</em> حذف extension + اسکن کامل.</li>
-      <li class="stagger"><strong>درس مشترک:</strong> همیشه از داده پشتیبانی کن — <em>قبل</em> از هر اقدامی، لاگ perfmon و خروجی Task Manager را ذخیره کن.</li>
-    </div>
-  </div>
-
-  <!-- SLIDE 17 — CHEAT SHEET -->
-  <div class="slide" data-title="مرجع سریع">
-    <h2 class="slide-title stagger">📚 مرجع سریع Counterها</h2>
-    <table class="stagger">
-      <thead><tr><th>Counter</th><th>آستانه</th><th>معنی</th></tr></thead>
-      <tbody>
-        <tr><td><code>\Processor(_Total)\% Processor Time</code></td><td>&gt; 80%</td><td>گلوگاه CPU</td></tr>
-        <tr><td><code>\System\Processor Queue Length</code></td><td>&gt; 2×Core</td><td>صف پردازنده</td></tr>
-        <tr><td><code>\Memory\Available MBytes</code></td><td>&lt; 10%</td><td>RAM کم</td></tr>
-        <tr><td><code>\Memory\Pages/sec</code></td><td>&gt; 1000</td><td>Page File فعال</td></tr>
-        <tr><td><code>\PhysicalDisk(_Total)\Avg. Disk sec/Read</code></td><td>&gt; 25ms HDD / 10ms SSD</td><td>تأخیر دیسک</td></tr>
-        <tr><td><code>\PhysicalDisk(_Total)\Current Disk Queue Length</code></td><td>&gt; 2×Spindle</td><td>صف دیسک</td></tr>
-        <tr><td><code>\Network Interface(*)\Output Queue Length</code></td><td>&gt; 2</td><td>ازدحام شبکه</td></tr>
-        <tr><td><code>\System\Context Switches/sec</code></td><td>بالا و غیرعادی</td><td>Thrashing</td></tr>
-      </tbody>
-    </table>
-    <div class="highlight-box stagger">
-      💡 <strong>قانون ۳ لایه:</strong> Task Manager (نگاه) → Resource Monitor (جزئیات) → perfmon (تحلیل تاریخی).
-    </div>
-  </div>
-
-  <!-- SLIDE 18 — SUMMARY -->
+  <!-- SLIDE 16 — SUMMARY -->
   <div class="slide" data-title="جمع‌بندی">
     <h2 class="slide-title stagger">✅ جمع‌بندی</h2>
     <div class="cards">
@@ -447,7 +415,7 @@
     </div>
   </div>
 
-  <!-- SLIDE 19 — SOURCES -->
+  <!-- SLIDE 17 — SOURCES -->
   <div class="slide" data-title="منابع">
     <h2 class="slide-title stagger">📚 منابع</h2>
     <ul class="content-list" style="font-size:1rem;">
@@ -469,7 +437,7 @@
 <div class="nav">
   <button id="prevBtn" title="قبلی" aria-label="قبلی">→</button>
   <span class="nav-title" id="navTitle">عنوان</span>
-  <span class="counter" id="counter">1 / 19</span>
+  <span class="counter" id="counter">1 / 17</span>
   <button id="nextBtn" title="بعدی" aria-label="بعدی">←</button>
 </div>
 
