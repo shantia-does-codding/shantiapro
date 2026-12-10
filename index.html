@@ -13,12 +13,32 @@
 </head>
 <body>
 
-<!-- hacker code grid (O Jailbreaks signature) -->
 <canvas id="hackfx" aria-hidden="true"></canvas>
 
 <div class="progress-bar" id="progressBar"></div>
 
 <button class="theme-btn" id="themeBtn" title="تغییر تم (T)" aria-label="تغییر تم">☾</button>
+
+<button class="qa-toggle-btn" id="qaToggleBtn" title="پرسش و پاسخ سریع (Q)" aria-label="پرسش و پاسخ سریع" aria-expanded="false">
+  <span class="qa-dot" aria-hidden="true"></span>
+  <span>پرسش و پاسخ</span>
+</button>
+
+<aside class="qa-panel" id="qaPanel" aria-label="پرسش و پاسخ عیب‌یابی ویندوز" aria-hidden="true">
+  <div class="qa-header">
+    <div>
+      <div class="qa-title">پرسش و پاسخ محلی</div>
+      <div class="qa-sub">۱۰ سؤال کلیدی مانیتورینگ ویندوز (بدون نیاز به اینترنت)</div>
+    </div>
+    <button class="qa-close-btn" id="qaCloseBtn" title="بستن" aria-label="بستن پنل پرسش و پاسخ">✕</button>
+  </div>
+  <div class="qa-body" id="qaBody">
+    <div class="qa-msg">
+      <div class="qa-bubble">یک سؤال انتخاب کن تا پاسخ دقیق آن نمایش داده شود:</div>
+      <div class="qa-list" id="qaList"></div>
+    </div>
+  </div>
+</aside>
 
 <div class="judge-eye" id="judgeEye" title="I am judging you (lazily)." role="button" tabindex="0" aria-label="Judging Eye">
   <div class="judge-iris" id="judgeIris">
@@ -33,6 +53,7 @@
 
 <div class="hint" id="hint">
   <kbd>←</kbd> بعدی <kbd>→</kbd> قبلی <span class="sep">|</span>
+  <kbd>Q</kbd> پرسش و پاسخ <span class="sep">|</span>
   <kbd>F</kbd> تمام‌صفحه <span class="sep">|</span>
   <kbd>G</kbd> نمای کلی <span class="sep">|</span>
   <kbd>T</kbd> تم <span class="sep">|</span>
@@ -427,7 +448,113 @@ const dom = {
   hint: $('#hint'),
   swipeHint: $('#swipeHint'),
   canvas: $('#hackfx'),
+  qaToggleBtn: $('#qaToggleBtn'),
+  qaPanel: $('#qaPanel'),
+  qaCloseBtn: $('#qaCloseBtn'),
+  qaBody: $('#qaBody'),
+  qaList: $('#qaList'),
 };
+
+/* ============================================================
+   LOCAL Q&A DATA (10 QUESTIONS & ANSWERS)
+============================================================ */
+const LOCAL_QA = [
+  {
+    q: '۱. تفاوت مانیتورینگ واکنشی و پیش‌گیرانه چیست؟',
+    a: 'واکنشی بعد از بروز مشکل و شکایت کاربر انجام می‌شود؛ پیش‌گیرانه با پایش مستمر آستانه‌ها (مثل CPU بالای ۸۰٪ یا RAM آزاد زیر ۱۰٪) جلوی خرابی و کندی را قبل از وقوع می‌گیرد.'
+  },
+  {
+    q: '۲. گلوگاه (Bottleneck) دقیقاً چه زمانی رخ می‌دهد؟',
+    a: 'وقتی یک منبع کلیدی (CPU، RAM، Disk یا Network) به سقف ظرفیت خود برسد و سرعت کل سیستم را محدود کند، حتی اگر بقیه منابع هنوز ظرفیت خالی داشته باشند.'
+  },
+  {
+    q: '۳. چه زمانی از Task Manager و چه زمانی از perfmon استفاده کنیم؟',
+    a: 'Task Manager (Ctrl+Shift+Esc) برای بررسی سریع و زنده پروسه‌ها و منابع مناسب است؛ Performance Monitor (perfmon) برای ثبت لاگ تاریخی (BLG/CSV) و تحلیل روند در بازه‌های زمانی طولانی‌تر به کار می‌رود.'
+  },
+  {
+    q: '۴. مزیت اصلی Resource Monitor نسبت به Task Manager چیست؟',
+    a: 'در Resource Monitor (resmon) می‌توان جزئیات دقیق‌تری مثل Wait Chain در CPU، Hard Faults در حافظه، فایل‌های در حال خواندن/نوشتن در دیسک و اتصالات TCP در شبکه را بررسی کرد.'
+  },
+  {
+    q: '۵. آستانه هشدار گلوگاه CPU چیست و علل رایج آن کدام‌اند؟',
+    a: 'مصرف بالای ۸۰٪ به‌مدت بیش از ۵ دقیقه یا صف پردازشی بالای ۲ برابر تعداد هسته‌ها نشانه فشار CPU است. علل رایج: حلقه بی‌پایان، بدافزار ماینینگ، درایور مشکل‌دار یا پروسه‌های سنگین.'
+  },
+  {
+    q: '۶. چطور کمبود RAM را در ویندوز تشخیص دهیم؟',
+    a: 'وقتی Available MBytes زیر ۱۰٪ کل RAM بیاید، Hard Faults مداوم بالا باشد یا Pages/sec از حدود ۱۰۰۰ عبور کند، سیستم به Page File روی دیسک فشار می‌آورد و جابه‌جایی بین برنامه‌ها کند می‌شود.'
+  },
+  {
+    q: '۷. تأخیر عادی و غیرعادی دیسک در HDD و SSD چقدر است؟',
+    a: 'در HDD تأخیر بالای ۲۵ms و در SSD تأخیر بالای ۱۰ms غیرعادی محسوب می‌شود؛ همچنین صف دیسک (Disk Queue) بالای ۲× و پر بودن دیسک بالای ۹۰٪ یا اسکن آنتی‌ویروس و بدافزار باعث کندی می‌شوند.'
+  },
+  {
+    q: '۸. در عیب‌یابی شبکه چه شاخص‌ها و دستوراتی مهم هستند؟',
+    a: 'شاخص‌های Bytes Total/sec، Output Queue، Packets Errors و Discard Rate مهم‌اند و دستورهای ping، tracert، netstat -ano و Get-NetAdapterStatistics مسیر، پینگ و وضعیت آداپتور را مشخص می‌کنند.'
+  },
+  {
+    q: '۹. Event Viewer چه کمکی به perfmon می‌کند و Event ID 41 یعنی چه؟',
+    a: 'perfmon نشان می‌دهد چه شاخصی بالا رفته، اما Event Viewer (eventvwr.msc) علت رویداد را در لاگ‌ها ثبت می‌کند. مثلاً Event ID 41 (Kernel-Power) خاموشی یا ریست غیرمنتظره سیستم را نشان می‌دهد.'
+  },
+  {
+    q: '۱۰. ترتیب پیشنهادی در سناریوی «سیستم کند شده» چیست؟',
+    a: 'ابتدا با Task Manager منبع اشباع‌شده را پیدا کنید، سپس با ابزار تخصصی همان بخش (resmon، دستورات شبکه یا perfmon) و Event Viewer علت را ریشه‌یابی کرده و پس از اصلاح، نتیجه را مجدداً بسنجید.'
+  }
+];
+
+function initLocalQa() {
+  if (!dom.qaList || !dom.qaBody || !dom.qaPanel || !dom.qaToggleBtn) return;
+
+  dom.qaList.innerHTML = '';
+  LOCAL_QA.forEach((item) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'qa-btn';
+    btn.textContent = item.q;
+    btn.addEventListener('click', () => {
+      const qEl = document.createElement('div');
+      qEl.className = 'qa-msg user';
+      const qBubble = document.createElement('div');
+      qBubble.className = 'qa-bubble';
+      qBubble.textContent = item.q;
+      qEl.appendChild(qBubble);
+
+      const aEl = document.createElement('div');
+      aEl.className = 'qa-msg';
+      const aBubble = document.createElement('div');
+      aBubble.className = 'qa-bubble';
+      aBubble.textContent = item.a;
+      aEl.appendChild(aBubble);
+
+      dom.qaBody.appendChild(qEl);
+      dom.qaBody.appendChild(aEl);
+      dom.qaBody.scrollTop = dom.qaBody.scrollHeight;
+    });
+    dom.qaList.appendChild(btn);
+  });
+
+  function setQaOpen(open) {
+    dom.qaPanel.classList.toggle('open', open);
+    dom.qaPanel.setAttribute('aria-hidden', String(!open));
+    dom.qaToggleBtn.setAttribute('aria-expanded', String(open));
+  }
+
+  dom.qaToggleBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setQaOpen(!dom.qaPanel.classList.contains('open'));
+  });
+
+  dom.qaCloseBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setQaOpen(false);
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!dom.qaPanel.classList.contains('open')) return;
+    if (!dom.qaPanel.contains(e.target) && !dom.qaToggleBtn.contains(e.target)) {
+      setQaOpen(false);
+    }
+  });
+}
 
 /* ============================================================
    IMAGE ZOOM MODAL
@@ -817,6 +944,11 @@ document.addEventListener('keydown', (e) => {
     if (imgModal.classList.contains('open')) {
       e.preventDefault();
       imgModal.classList.remove('open');
+    } else if (dom.qaPanel?.classList.contains('open')) {
+      e.preventDefault();
+      dom.qaPanel.classList.remove('open');
+      dom.qaPanel.setAttribute('aria-hidden', 'true');
+      dom.qaToggleBtn?.setAttribute('aria-expanded', 'false');
     } else if (document.body.classList.contains('grid-overview')) {
       e.preventDefault();
       document.body.classList.remove('grid-overview');
@@ -833,6 +965,12 @@ document.addEventListener('keydown', (e) => {
   } else if (['ArrowRight', 'ArrowDown', 'PageUp'].includes(e.key)) {
     e.preventDefault();
     if (!e.repeat) changeSlide(-1);
+  } else if (e.key === 'q' || e.key === 'Q') {
+    e.preventDefault();
+    const isOpen = dom.qaPanel?.classList.contains('open');
+    dom.qaPanel?.classList.toggle('open', !isOpen);
+    dom.qaPanel?.setAttribute('aria-hidden', String(isOpen));
+    dom.qaToggleBtn?.setAttribute('aria-expanded', String(!isOpen));
   } else if (e.key === 'f' || e.key === 'F') {
     e.preventDefault();
     if (document.fullscreenElement) document.exitFullscreen();
@@ -963,6 +1101,7 @@ setTimeout(() => dom.hint.classList.add('fade'), 7000);
 
   applyTheme(State.theme);
   initHackfx();
+  initLocalQa();
 
   setTimeout(() => {
     animateCounters(slides[start]);
