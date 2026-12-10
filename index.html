@@ -20,8 +20,19 @@
 
 <button class="theme-btn" id="themeBtn" title="تغییر تم (T)" aria-label="تغییر تم">☾</button>
 
+<div class="judge-eye" id="judgeEye" title="I am judging you (lazily)." role="button" tabindex="0" aria-label="Judging Eye">
+  <div class="judge-iris" id="judgeIris">
+    <div class="judge-pupil"></div>
+    <div class="judge-glint"></div>
+  </div>
+  <div class="judge-lid-lazy" id="judgeLidLazy"></div>
+  <div class="judge-lid-blink-wrap">
+    <div class="judge-lid-blink" id="judgeLidBlink"></div>
+  </div>
+</div>
+
 <div class="hint" id="hint">
-  <kbd>←</kbd><kbd>→</kbd> حرکت <span class="sep">|</span>
+  <kbd>←</kbd> بعدی <kbd>→</kbd> قبلی <span class="sep">|</span>
   <kbd>F</kbd> تمام‌صفحه <span class="sep">|</span>
   <kbd>G</kbd> نمای کلی <span class="sep">|</span>
   <kbd>T</kbd> تم <span class="sep">|</span>
@@ -40,8 +51,8 @@
     <h1 class="stagger" id="mainTitle">مانیتورینگ و عیب‌یابی<br><span class="accent">عملکرد ویندوز</span><span class="caret" aria-hidden="true"></span></h1>
     <p class="subtitle stagger">PERFORMANCE MONITORING</p>
     <div class="meta stagger">
-      <div class="meta-item"><div class="label">ارائه‌دهنده</div><div class="value">[شنتیا یادگاری]</div></div>
-      <div class="meta-item"><div class="label">استاد</div><div class="value">[مهدی شيخی دزفولی]</div></div>
+      <div class="meta-item"><div class="label">ارائه‌دهنده</div><div class="value">شنتیا یادگاری</div></div>
+      <div class="meta-item"><div class="label">استاد</div><div class="value">مهدی شيخی دزفولی</div></div>
     </div>
   </div>
 
@@ -95,18 +106,20 @@
   <!-- SLIDE 4 — TOOLS -->
   <div class="slide" data-title="ابزارها">
     <h2 class="slide-title stagger">🛠️ ابزارهای مانیتورینگ ویندوز</h2>
-    <table class="stagger">
-      <thead><tr><th>ابزار</th><th>کاربرد اصلی</th><th>سطح</th></tr></thead>
-      <tbody>
-        <tr><td>Task Manager</td><td>نگاه سریع به مصرف منابع</td><td><span class="badge badge-info">مبتدی</span></td></tr>
-        <tr><td>Resource Monitor</td><td>جزئیات دقیق هر پروسه</td><td><span class="badge badge-warn">متوسط</span></td></tr>
-        <tr><td>Performance Monitor</td><td>تحلیل تاریخی شاخص‌ها</td><td><span class="badge badge-error">پیشرفته</span></td></tr>
-        <tr><td>Event Viewer</td><td>بررسی خطاها و رویدادها</td><td><span class="badge badge-warn">متوسط</span></td></tr>
-        <tr><td>Reliability Monitor</td><td>تاریخچه پایداری سیستم</td><td><span class="badge badge-warn">متوسط</span></td></tr>
-        <tr><td>Sysinternals Suite</td><td>تحلیل عمیق پروسه و سیستم</td><td><span class="badge badge-error">پیشرفته</span></td></tr>
-        <tr><td>PowerShell Cmdlets</td><td>خودکارسازی مانیتورینگ</td><td><span class="badge badge-critical">حرفه‌ای</span></td></tr>
-      </tbody>
-    </table>
+    <div class="table-wrap stagger">
+      <table>
+        <thead><tr><th>ابزار</th><th>کاربرد اصلی</th><th>سطح</th></tr></thead>
+        <tbody>
+          <tr><td>Task Manager</td><td>نگاه سریع به مصرف منابع</td><td><span class="badge badge-info">مبتدی</span></td></tr>
+          <tr><td>Resource Monitor</td><td>جزئیات دقیق هر پروسه</td><td><span class="badge badge-warn">متوسط</span></td></tr>
+          <tr><td>Performance Monitor</td><td>تحلیل تاریخی شاخص‌ها</td><td><span class="badge badge-error">پیشرفته</span></td></tr>
+          <tr><td>Event Viewer</td><td>بررسی خطاها و رویدادها</td><td><span class="badge badge-warn">متوسط</span></td></tr>
+          <tr><td>Reliability Monitor</td><td>تاریخچه پایداری سیستم</td><td><span class="badge badge-warn">متوسط</span></td></tr>
+          <tr><td>Sysinternals Suite</td><td>تحلیل عمیق پروسه و سیستم</td><td><span class="badge badge-error">پیشرفته</span></td></tr>
+          <tr><td>PowerShell Cmdlets</td><td>خودکارسازی مانیتورینگ</td><td><span class="badge badge-critical">حرفه‌ای</span></td></tr>
+        </tbody>
+      </table>
+    </div>
     <div class="highlight-box stagger">
       💡 برای هر کار، ابزار مناسب انتخاب کن — Task Manager برای نگاه سریع، perfmon برای تحلیل تاریخی، Sysinternals برای ریشه‌یابی.
     </div>
@@ -207,7 +220,7 @@
       </div>
       <div>
         <div class="chart-container stagger">
-          <div class="chart-title">CPU Usage — 24h</div>
+          <div class="chart-title">CPU Usage — 24h (Sample)</div>
           <canvas id="cpuChart"></canvas>
         </div>
         <div class="highlight-box warn stagger">
@@ -242,7 +255,7 @@
       </div>
       <div>
         <div class="chart-container stagger">
-          <div class="chart-title">RAM Distribution</div>
+          <div class="chart-title">RAM Distribution (Sample)</div>
           <canvas id="ramChart"></canvas>
         </div>
         <div class="highlight-box warn stagger">
@@ -277,7 +290,7 @@
   <div class="slide" data-title="عیب‌یابی شبکه">
     <h2 class="slide-title stagger">🌐 عیب‌یابی شبکه</h2>
     <div class="metric-grid">
-      <div class="metric stagger"><div class="metric-name">Bytes Total/sec</div><div class="metric-value">—</div><div class="metric-note">نرخ انتقال</div></div>
+      <div class="metric stagger"><div class="metric-name">Bytes Total/sec</div><div class="metric-value">Link</div><div class="metric-note">نرخ انتقال</div></div>
       <div class="metric stagger"><div class="metric-name">Output Queue</div><div class="metric-value">≈0</div><div class="metric-note">صف ارسال</div></div>
       <div class="metric stagger"><div class="metric-name">Packets Errors</div><div class="metric-value">≈0</div><div class="metric-note">خطای بسته</div></div>
       <div class="metric stagger"><div class="metric-name">Discard Rate</div><div class="metric-value">≈0</div><div class="metric-note">دور ریختن</div></div>
@@ -318,17 +331,19 @@
         </div>
       </div>
       <div>
-        <table class="stagger" style="margin-top:0;">
-          <thead><tr><th>Event ID</th><th>معنی</th><th>لاگ</th></tr></thead>
-          <tbody>
-            <tr><td><code>41</code></td><td>Kernel-Power — خاموشی ناگهانی</td><td>System</td></tr>
-            <tr><td><code>6008</code></td><td>Unexpected shutdown</td><td>System</td></tr>
-            <tr><td><code>1001</code></td><td>BugCheck (BSOD)</td><td>System</td></tr>
-            <tr><td><code>7000 / 7001</code></td><td>خطای سرویس</td><td>System</td></tr>
-            <tr><td><code>55</code></td><td>خرابی ساختار NTFS</td><td>System</td></tr>
-            <tr><td><code>129</code></td><td>Storport Reset — خطای دیسک</td><td>System</td></tr>
-          </tbody>
-        </table>
+        <div class="table-wrap stagger">
+          <table style="margin-top:0;">
+            <thead><tr><th>Event ID</th><th>معنی</th><th>لاگ</th></tr></thead>
+            <tbody>
+              <tr><td><code>41</code></td><td>Kernel-Power — خاموشی ناگهانی</td><td>System</td></tr>
+              <tr><td><code>6008</code></td><td>Unexpected shutdown</td><td>System</td></tr>
+              <tr><td><code>1001</code></td><td>BugCheck (BSOD)</td><td>System</td></tr>
+              <tr><td><code>7000 / 7001</code></td><td>خطای سرویس</td><td>System</td></tr>
+              <tr><td><code>55</code></td><td>خرابی ساختار NTFS</td><td>System</td></tr>
+              <tr><td><code>129</code></td><td>Storport Reset — خطای دیسک</td><td>System</td></tr>
+            </tbody>
+          </table>
+        </div>
         <div class="highlight-box stagger">
           💡 وقتی Performance Monitor مشکل را نشان داد، Event Viewer می‌گوید <strong>چرا</strong>.
         </div>
@@ -442,10 +457,20 @@ imgModal.addEventListener('click', () => {
 function applyTheme(t) {
   document.documentElement.setAttribute('data-theme', t);
   dom.themeBtn.textContent = t === 'dark' ? '☾' : '☀';
-  localStorage.setItem('perfdeck-theme', t);
+  try { localStorage.setItem('perfdeck-theme', t); } catch (e) {}
   State.theme = t;
-  if (State.charts.cpu) { State.charts.cpu.destroy(); State.charts.cpu = null; if ($('#cpuChart')?.offsetParent) initCpuChart(); }
-  if (State.charts.ram) { State.charts.ram.destroy(); State.charts.ram = null; if ($('#ramChart')?.offsetParent) initRamChart(); }
+
+  const activeSlide = dom.slides?.[State.current];
+  if (State.charts.cpu) {
+    State.charts.cpu.destroy();
+    State.charts.cpu = null;
+    if (activeSlide?.querySelector('#cpuChart')) initCpuChart();
+  }
+  if (State.charts.ram) {
+    State.charts.ram.destroy();
+    State.charts.ram = null;
+    if (activeSlide?.querySelector('#ramChart')) initRamChart();
+  }
 }
 function toggleTheme() { applyTheme(State.theme === 'dark' ? 'light' : 'dark'); }
 dom.themeBtn.addEventListener('click', toggleTheme);
@@ -506,7 +531,7 @@ function initHackfx() {
       requestAnimationFrame(frame);
       return;
     }
-    if (now - lastDraw < 45) {
+    if (now - lastDraw < 65) {
       requestAnimationFrame(frame);
       return;
     }
@@ -788,9 +813,17 @@ document.addEventListener('keydown', (e) => {
   const tag = (e.target.tagName || '').toLowerCase();
   if (tag === 'input' || tag === 'textarea') return;
 
-  if (e.key === 'Escape' && imgModal.classList.contains('open')) {
-    e.preventDefault();
-    imgModal.classList.remove('open');
+  if (e.key === 'Escape') {
+    if (imgModal.classList.contains('open')) {
+      e.preventDefault();
+      imgModal.classList.remove('open');
+    } else if (document.body.classList.contains('grid-overview')) {
+      e.preventDefault();
+      document.body.classList.remove('grid-overview');
+    } else if (document.fullscreenElement) {
+      e.preventDefault();
+      document.exitFullscreen();
+    }
     return;
   }
 
@@ -810,12 +843,6 @@ document.addEventListener('keydown', (e) => {
   } else if (e.key === 't' || e.key === 'T') {
     e.preventDefault();
     toggleTheme();
-  } else if (e.key === 'Escape') {
-    if (document.body.classList.contains('grid-overview')) {
-      document.body.classList.remove('grid-overview');
-    } else if (document.fullscreenElement) {
-      document.exitFullscreen();
-    }
   } else if (e.key === 'Home') {
     e.preventDefault();
     showSlide(0);
@@ -866,12 +893,59 @@ document.addEventListener('touchend', (e) => {
 setTimeout(() => dom.hint.classList.add('fade'), 7000);
 
 /* ============================================================
+   JUDGING EYE WIDGET
+============================================================ */
+(function initJudgeEye() {
+  const eye = $('#judgeEye');
+  const iris = $('#judgeIris');
+  const lazyLid = $('#judgeLidLazy');
+  const blinkLid = $('#judgeLidBlink');
+  if (!eye || !iris) return;
+
+  let squint = false;
+
+  document.addEventListener('mousemove', (e) => {
+    if (State.reduceMotion) return;
+    const rect = eye.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const angle = Math.atan2(e.clientY - cy, e.clientX - cx);
+    const dist = Math.min(10, Math.hypot(e.clientX - cx, e.clientY - cy) / 35);
+    const x = Math.cos(angle) * dist;
+    const y = Math.sin(angle) * dist;
+    iris.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`;
+  }, { passive: true });
+
+  function blink() {
+    if (!blinkLid) return;
+    blinkLid.classList.add('blinking');
+    setTimeout(() => blinkLid.classList.remove('blinking'), 140);
+  }
+
+  setInterval(() => {
+    if (!document.hidden && Math.random() < 0.65) blink();
+  }, 3800);
+
+  function toggleSquint(e) {
+    e.stopPropagation();
+    squint = !squint;
+    if (lazyLid) lazyLid.style.height = squint ? '44%' : '26%';
+    blink();
+  }
+
+  eye.addEventListener('click', toggleSquint);
+  eye.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      toggleSquint(e);
+    }
+  });
+})();
+
+/* ============================================================
    BOOT
 ============================================================ */
 (function boot() {
-  applyTheme(State.theme);
-  initHackfx();
-
   let start = 0;
   try {
     const saved = parseInt(localStorage.getItem('perfdeck-slide'), 10);
@@ -887,12 +961,13 @@ setTimeout(() => dom.hint.classList.add('fade'), 7000);
   dom.navTitle.textContent = slides[start].dataset.title || '';
   thumbEls.forEach((t, i) => t.classList.toggle('active', i === start));
 
+  applyTheme(State.theme);
+  initHackfx();
+
   setTimeout(() => {
     animateCounters(slides[start]);
     if (slides[start].querySelector('#cpuGaugeFill')) animateGauge('cpuGaugeFill', 'cpuGaugeVal', 82);
     if (slides[start].querySelector('#ramGaugeFill')) animateGauge('ramGaugeFill', 'ramGaugeVal', 68);
-    if (slides[start].querySelector('#cpuChart')) initCpuChart();
-    if (slides[start].querySelector('#ramChart')) initRamChart();
   }, 180);
 
   if (window.matchMedia('(hover: none)').matches) {
@@ -903,4 +978,3 @@ setTimeout(() => dom.hint.classList.add('fade'), 7000);
 </script>
 </body>
 </html>
-```[cite: 17]
