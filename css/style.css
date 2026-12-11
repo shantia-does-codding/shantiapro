@@ -186,7 +186,9 @@ html[data-theme="light"] .qa-panel { box-shadow: 0 16px 36px rgba(0,0,0,.14); }
   font-weight: 500;
 }
 .qa-list { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.qa-item { display: flex; flex-direction: column; gap: 4px; }
 .qa-btn {
+  width: 100%;
   text-align: right;
   padding: 8px 10px;
   border-radius: var(--r-sm);
@@ -197,10 +199,21 @@ html[data-theme="light"] .qa-panel { box-shadow: 0 16px 36px rgba(0,0,0,.14); }
   line-height: 1.5;
   transition: border-color .15s var(--ease), background .15s var(--ease), color .15s var(--ease);
 }
-.qa-btn:hover {
+.qa-btn:hover,
+.qa-btn.active {
   border-color: var(--blue);
-  background: var(--surface-2);
+  background: rgba(59,130,246,.12);
   color: var(--text);
+}
+.qa-answer {
+  background: var(--surface-2);
+  border: 1px solid rgba(59,130,246,.28);
+  border-right: 2px solid var(--blue);
+  border-radius: var(--r-sm);
+  padding: 9px 11px;
+  font-size: .78rem;
+  line-height: 1.65;
+  color: var(--text-2);
 }
 
 /* ============ SLIDE ENGINE ============ */
