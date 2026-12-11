@@ -505,31 +505,47 @@ function initLocalQa() {
   if (!dom.qaList || !dom.qaBody || !dom.qaPanel || !dom.qaToggleBtn) return;
 
   dom.qaList.innerHTML = '';
-  LOCAL_QA.forEach((item) => {
+
+  LOCAL_QA.forEach((item, idx) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'qa-item';
+
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'qa-btn';
     btn.textContent = item.q;
+    btn.setAttribute('aria-expanded', 'false');
+
+    const ansId = `qa-ans-${idx}`;
+    const ans = document.createElement('div');
+    ans.className = 'qa-answer';
+    ans.id = ansId;
+    ans.hidden = true;
+    ans.textContent = item.a;
+    btn.setAttribute('aria-controls', ansId);
+
     btn.addEventListener('click', () => {
-      const qEl = document.createElement('div');
-      qEl.className = 'qa-msg user';
-      const qBubble = document.createElement('div');
-      qBubble.className = 'qa-bubble';
-      qBubble.textContent = item.q;
-      qEl.appendChild(qBubble);
+      const willOpen = ans.hidden;
 
-      const aEl = document.createElement('div');
-      aEl.className = 'qa-msg';
-      const aBubble = document.createElement('div');
-      aBubble.className = 'qa-bubble';
-      aBubble.textContent = item.a;
-      aEl.appendChild(aBubble);
+      dom.qaList.querySelectorAll('.qa-answer').forEach((el) => {
+        el.hidden = true;
+      });
+      dom.qaList.querySelectorAll('.qa-btn').forEach((b) => {
+        b.classList.remove('active');
+        b.setAttribute('aria-expanded', 'false');
+      });
 
-      dom.qaBody.appendChild(qEl);
-      dom.qaBody.appendChild(aEl);
-      dom.qaBody.scrollTop = dom.qaBody.scrollHeight;
+      if (willOpen) {
+        ans.hidden = false;
+        btn.classList.add('active');
+        btn.setAttribute('aria-expanded', 'true');
+        btn.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
     });
-    dom.qaList.appendChild(btn);
+
+    wrap.appendChild(btn);
+    wrap.appendChild(ans);
+    dom.qaList.appendChild(wrap);
   });
 
   function setQaOpen(open) {
