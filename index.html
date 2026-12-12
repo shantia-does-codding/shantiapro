@@ -113,8 +113,27 @@
     <div class="highlight-box stagger">
       <strong>تعریف:</strong> وقتی یک منبع به ظرفیت می‌رسد و کل سیستم را کند می‌کند، حتی اگر بقیه منابع آزاد باشند.
     </div>
-    <div class="visual-frame stagger" style="max-width:740px; margin:12px auto;">
-      <img src="images/bottleneck.svg" alt="Bottleneck Diagram">
+    <div class="bottleneck-stage stagger">
+      <div class="gravity-box" id="gravityBox">
+        <canvas id="bottleneckGravityCanvas"></canvas>
+        <div class="gravity-hud-top">
+          <span class="gravity-badge">شبیه‌ساز گلوگاه: کلیک = ایجاد گلوگاه | کشیدن = جابه‌جایی | دابل‌کلیک = فروپاشی</span>
+          <span class="gravity-badge" id="gravityCountBadge">گلوگاه فعال: 1</span>
+        </div>
+        <div class="gravity-hud-bottom">
+          <label class="gravity-ctrl-group">
+            <span>درخواست‌ها: <strong id="particleCountLabel">95</strong></span>
+            <input type="range" id="particleRange" min="20" max="240" value="95">
+          </label>
+          <div class="gravity-ctrl-group">
+            <button type="button" class="gravity-mini-btn" id="toggleInterferenceBtn">تداخل: روشن</button>
+            <button type="button" class="gravity-mini-btn" id="resetGravityBtn">پاک کردن</button>
+          </div>
+        </div>
+      </div>
+      <div class="visual-frame">
+        <img src="images/bottleneck.svg" alt="Bottleneck Diagram">
+      </div>
     </div>
     <div class="cards">
       <div class="card stagger"><div class="card-icon">🧠</div><h3>CPU</h3><p>پردازنده — اجرای دستورات، محاسبات</p></div>
@@ -160,7 +179,7 @@
         <h3 class="stagger" style="color:var(--green); margin-top:14px; margin-bottom:8px; font-weight:600;">✅ مزیت‌ها و محدودیت‌ها</h3>
         <ul class="content-list stagger" style="font-size:.9rem;">
           <li><strong>مزیت:</strong> تشخیص سریع و زنده بدون نیاز به نصب</li>
-          <li><strong>محدودیت:</strong> تاریخچه ندارد و جزئیات فایل را نمی‌دهد</li>
+          <li><strong>محدیت:</strong> تاریخچه ندارد و جزئیات فایل را نمی‌دهد</li>
         </ul>
       </div>
       <div>
@@ -561,6 +580,7 @@ function applyTheme(t) {
   try { localStorage.setItem('perfdeck-theme', t); } catch (e) {}
   State.theme = t;
   if (typeof window.redrawHackfx === 'function') window.redrawHackfx();
+  if (typeof window.redrawBottleneckGravity === 'function') window.redrawBottleneckGravity();
   const activeSlide = dom.slides?.[State.current];
   if (State.charts.cpu) {
     State.charts.cpu.destroy();
@@ -686,6 +706,407 @@ function initHackfx() {
 }
 
 /* ============================================================
+   SLIDE 3 — BOTTLENECK GRAVITY SIMULATION
+============================================================ */
+function initBottleneckGravity() {
+  const box = $('#gravityBox');
+  const canvas = $('#bottleneckGravityCanvas');
+  if (!box || !canvas) return;
+
+  const ctx = canvas.getContext('2d');
+  const bufferCvs = document.createElement('canvas');
+  const bufferCtx = bufferCvs.getContext('2d');
+
+  const countBadge = $('#gravityCountBadge');
+  const particleRange = $('#particleRange');
+  const particleLabel = $('#particleCountLabel');
+  const interferenceBtn = $('#toggleInterferenceBtn');
+  const resetBtn = $('#resetGravityBtn');
+
+  function Vector(x, y) {
+    this.x = x || 0;
+    this.y = y || 0;
+  }
+  Vector.sub = (a, b) => new Vector(a.x - b.x, a.y - b.y);
+  Vector.random = () => new Vector(Math.random() * 2 - 1, Math.random() * 2 - 1);
+  Vector.prototype = {
+    set(x, y) { this.x = x || 0; this.y = y || 0; return this; },
+    add(v) { this.x += v.x; this.y += v.y; return this; },
+    scale(s) { this.x *= s; this.y *= s; return this; },
+    length() { return Math.sqrt(this.x * this.x + this.y * this.y); },
+    normalize() {
+      const m = this.length();
+      if (m) { this.x /= m; this.y /= m; }
+      return this;
+    },
+    distanceTo(v) {
+      const dx = v.x - this.x, dy = v.y - this.y;
+      return Math.sqrt(dx * dx + dy * dy);
+    }
+  };
+
+  function GravityPoint(x, y, radius, targets) {
+    Vector.call(this, x, y);
+    this.radius = radius;
+    this.currentRadius = radius * 0.5;
+    this._targets = targets;
+    this._speed = new Vector();
+    this.gravity = 0.055;
+    this.isMouseOver = false;
+    this.dragging = false;
+    this.destroyed = false;
+    this._easeRadius = 0;
+    this._dragDistance = null;
+    this._collapsing = false;
+  }
+  GravityPoint.RADIUS_LIMIT = 46;
+  GravityPoint.interferenceToPoint = true;
+  GravityPoint.prototype = Object.assign(new Vector(), {
+    hitTest(p) { return this.distanceTo(p) < Math.max(this.radius, 14); },
+    startDrag(p) {
+      this._dragDistance = Vector.sub(p, this);
+      this.dragging = true;
+    },
+    drag(p) {
+      this.x = p.x - this._dragDistance.x;
+      this.y = p.y - this._dragDistance.y;
+    },
+    endDrag() {
+      this._dragDistance = null;
+      this.dragging = false;
+    },
+    addSpeed(d) { this._speed.add(d); },
+    collapse() {
+      this.currentRadius *= 1.55;
+      this._collapsing = true;
+    },
+    render(c) {
+      if (this.destroyed) return;
+      const particles = this._targets.particles;
+      for (let i = 0; i < particles.length; i++) {
+        particles[i].addSpeed(Vector.sub(this, particles[i]).normalize().scale(this.gravity));
+      }
+
+      this._easeRadius = (this._easeRadius + (this.radius - this.currentRadius) * 0.07) * 0.95;
+      this.currentRadius += this._easeRadius;
+      if (this.currentRadius < 0) this.currentRadius = 0;
+
+      if (this._collapsing) {
+        this.radius *= 0.75;
+        if (this.currentRadius < 1) this.destroyed = true;
+        this._draw(c);
+        return;
+      }
+
+      const gravities = this._targets.gravities;
+      const area = this.radius * this.radius * Math.PI;
+
+      for (let i = 0; i < gravities.length; i++) {
+        const g = gravities[i];
+        if (g === this || g.destroyed) continue;
+
+        if (
+          (this.currentRadius >= g.radius || this.dragging) &&
+          this.distanceTo(g) < (this.currentRadius + g.radius) * 0.85
+        ) {
+          g.destroyed = true;
+          this.gravity += g.gravity * 0.85;
+          const absorp = Vector.sub(g, this).scale((g.radius / this.radius) * 0.45);
+          this.addSpeed(absorp);
+          const garea = g.radius * g.radius * Math.PI;
+          this.currentRadius = Math.sqrt((area + garea * 2.5) / Math.PI);
+          this.radius = Math.sqrt((area + garea) / Math.PI);
+        }
+        g.addSpeed(Vector.sub(this, g).normalize().scale(this.gravity));
+      }
+
+      if (GravityPoint.interferenceToPoint && !this.dragging) {
+        this.add(this._speed);
+      }
+      this._speed.set(0, 0);
+
+      // Keep inside box bounds gently
+      const pad = this.currentRadius + 6;
+      if (this.x < pad) this.x = pad;
+      if (this.y < pad) this.y = pad;
+      if (this.x > w - pad) this.x = w - pad;
+      if (this.y > h - pad) this.y = h - pad;
+
+      if (this.currentRadius > GravityPoint.RADIUS_LIMIT) this.collapse();
+      this._draw(c);
+    },
+    _draw(c) {
+      const isLight = State.theme === 'light';
+      c.save();
+
+      // Outer gravity halo
+      const halo = c.createRadialGradient(this.x, this.y, this.radius * 0.5, this.x, this.y, this.radius * 4.2);
+      halo.addColorStop(0, isLight ? 'rgba(37, 99, 235, 0.16)' : 'rgba(59, 130, 246, 0.22)');
+      halo.addColorStop(1, 'rgba(59, 130, 246, 0)');
+      c.beginPath();
+      c.arc(this.x, this.y, this.radius * 4.2, 0, Math.PI * 2);
+      c.fillStyle = halo;
+      c.fill();
+
+      // Core node (Bottleneck singularity)
+      const r = Math.random() * this.currentRadius * 0.5 + this.currentRadius * 0.35;
+      const core = c.createRadialGradient(this.x, this.y, r * 0.3, this.x, this.y, this.currentRadius);
+      const hot = this.currentRadius > GravityPoint.RADIUS_LIMIT * 0.72 || this._collapsing;
+      core.addColorStop(0, isLight ? '#0f172a' : '#020617');
+      core.addColorStop(1, hot
+        ? 'rgba(239, 68, 68, 0.92)'
+        : (Math.random() < 0.2 ? 'rgba(245, 158, 11, 0.85)' : (isLight ? 'rgba(37, 99, 235, 0.9)' : 'rgba(59, 130, 246, 0.9)'))
+      );
+      c.beginPath();
+      c.arc(this.x, this.y, this.currentRadius, 0, Math.PI * 2);
+      c.fillStyle = core;
+      c.fill();
+
+      c.restore();
+    }
+  });
+
+  function Particle(x, y, radius) {
+    Vector.call(this, x, y);
+    this.radius = radius;
+    this._latest = new Vector(x, y);
+    this._speed = new Vector();
+  }
+  Particle.prototype = Object.assign(new Vector(), {
+    addSpeed(d) { this._speed.add(d); },
+    update(width, height) {
+      if (this._speed.length() > 9) this._speed.normalize().scale(9);
+      this._latest.set(this.x, this.y);
+      this.add(this._speed);
+
+      if (this.x < 0) { this.x = width; this._latest.x = width; }
+      else if (this.x > width) { this.x = 0; this._latest.x = 0; }
+      if (this.y < 0) { this.y = height; this._latest.y = height; }
+      else if (this.y > height) { this.y = 0; this._latest.y = 0; }
+    }
+  });
+
+  let w = 0, h = 0, rafId = null;
+  const PARTICLE_RADIUS = 1.15;
+  const G_POINT_RADIUS = 9;
+  const mouse = new Vector();
+  const gravities = [];
+  const particles = [];
+
+  function syncCountBadge() {
+    if (countBadge) countBadge.textContent = `گلوگاه فعال: ${gravities.length}`;
+  }
+
+  function addParticles(num) {
+    for (let i = 0; i < num; i++) {
+      const p = new Particle(
+        Math.random() * Math.max(w, 200),
+        Math.random() * Math.max(h, 200),
+        PARTICLE_RADIUS
+      );
+      p.addSpeed(Vector.random());
+      particles.push(p);
+    }
+  }
+
+  function setParticleTarget(target) {
+    const diff = target - particles.length;
+    if (diff > 0) addParticles(diff);
+    else if (diff < 0) particles.splice(0, -diff);
+    if (particleLabel) particleLabel.textContent = String(particles.length);
+  }
+
+  function resize() {
+    const rect = box.getBoundingClientRect();
+    w = Math.max(Math.floor(rect.width), 260);
+    h = Math.max(Math.floor(rect.height), 200);
+    canvas.width = w;
+    canvas.height = h;
+    bufferCvs.width = w;
+    bufferCvs.height = h;
+  }
+
+  function seedDefaultBottleneck() {
+    gravities.length = 0;
+    gravities.push(new GravityPoint(w * 0.5, h * 0.48, G_POINT_RADIUS, {
+      particles,
+      gravities
+    }));
+    syncCountBadge();
+  }
+
+  function localPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    return new Vector(e.clientX - rect.left, e.clientY - rect.top);
+  }
+
+  canvas.addEventListener('mousemove', (e) => {
+    const pos = localPos(e);
+    mouse.set(pos.x, pos.y);
+    let hit = false;
+    for (let i = gravities.length - 1; i >= 0; i--) {
+      const g = gravities[i];
+      if ((!hit && g.hitTest(mouse)) || g.dragging) {
+        g.isMouseOver = hit = true;
+      } else {
+        g.isMouseOver = false;
+      }
+    }
+    canvas.style.cursor = hit ? 'grab' : 'crosshair';
+  });
+
+  canvas.addEventListener('mousedown', (e) => {
+    e.stopPropagation();
+    const pos = localPos(e);
+    mouse.set(pos.x, pos.y);
+    for (let i = gravities.length - 1; i >= 0; i--) {
+      if (gravities[i].isMouseOver || gravities[i].hitTest(mouse)) {
+        gravities[i].startDrag(mouse);
+        canvas.style.cursor = 'grabbing';
+        return;
+      }
+    }
+    if (gravities.length >= 6) gravities.shift();
+    gravities.push(new GravityPoint(pos.x, pos.y, G_POINT_RADIUS, {
+      particles,
+      gravities
+    }));
+    syncCountBadge();
+  });
+
+  window.addEventListener('mouseup', () => {
+    for (let i = 0; i < gravities.length; i++) {
+      if (gravities[i].dragging) {
+        gravities[i].endDrag();
+        canvas.style.cursor = 'grab';
+      }
+    }
+  });
+
+  canvas.addEventListener('dblclick', (e) => {
+    e.stopPropagation();
+    const pos = localPos(e);
+    for (let i = gravities.length - 1; i >= 0; i--) {
+      if (gravities[i].hitTest(pos)) {
+        gravities[i].collapse();
+        break;
+      }
+    }
+  });
+
+  particleRange?.addEventListener('input', (e) => {
+    e.stopPropagation();
+    setParticleTarget(parseInt(e.target.value, 10));
+  });
+
+  interferenceBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    GravityPoint.interferenceToPoint = !GravityPoint.interferenceToPoint;
+    interferenceBtn.textContent = `تداخل: ${GravityPoint.interferenceToPoint ? 'روشن' : 'خاموش'}`;
+  });
+
+  resetBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    bufferCtx.clearRect(0, 0, w, h);
+    seedDefaultBottleneck();
+  });
+
+  function renderFrame() {
+    const isLight = State.theme === 'light';
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle grid lines inside simulator
+    ctx.save();
+    ctx.strokeStyle = isLight ? 'rgba(15,23,42,0.04)' : 'rgba(255,255,255,0.035)';
+    ctx.lineWidth = 1;
+    for (let x = 28; x < w; x += 28) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+    for (let y = 28; y < h; y += 28) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+    ctx.restore();
+
+    let destroyedAny = false;
+    for (let i = 0; i < gravities.length; i++) {
+      const g = gravities[i];
+      if (g.dragging) g.drag(mouse);
+      g.render(ctx);
+      if (g.destroyed) {
+        gravities.splice(i, 1);
+        i--;
+        destroyedAny = true;
+      }
+    }
+    if (destroyedAny) syncCountBadge();
+
+    bufferCtx.save();
+    bufferCtx.globalCompositeOperation = 'destination-out';
+    bufferCtx.globalAlpha = 0.28;
+    bufferCtx.fillRect(0, 0, w, h);
+    bufferCtx.restore();
+
+    bufferCtx.save();
+    const pColor = isLight ? '#2563eb' : '#60a5fa';
+    bufferCtx.fillStyle = pColor;
+    bufferCtx.strokeStyle = pColor;
+    bufferCtx.lineCap = 'round';
+    bufferCtx.lineWidth = PARTICLE_RADIUS * 1.8;
+
+    bufferCtx.beginPath();
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.update(w, h);
+      bufferCtx.moveTo(p.x, p.y);
+      bufferCtx.lineTo(p._latest.x, p._latest.y);
+    }
+    bufferCtx.stroke();
+
+    bufferCtx.beginPath();
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      bufferCtx.moveTo(p.x, p.y);
+      bufferCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+    }
+    bufferCtx.fill();
+    bufferCtx.restore();
+
+    ctx.drawImage(bufferCvs, 0, 0);
+  }
+
+  function loop() {
+    if (State.current !== 2 || document.hidden) {
+      rafId = null;
+      return;
+    }
+    renderFrame();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  window.startBottleneckGravity = () => {
+    resize();
+    if (!particles.length) addParticles(parseInt(particleRange?.value || '95', 10));
+    if (!gravities.length) seedDefaultBottleneck();
+    if (!rafId) rafId = requestAnimationFrame(loop);
+  };
+
+  window.stopBottleneckGravity = () => {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  };
+
+  window.redrawBottleneckGravity = () => {
+    if (State.current === 2) renderFrame();
+  };
+
+  window.addEventListener('resize', () => {
+    if (State.current === 2) resize();
+  }, { passive: true });
+}
+
+/* ============================================================
    SLIDE ENGINE
 ============================================================ */
 const slides = $$('.slide');
@@ -701,6 +1122,14 @@ slides.forEach((s, i) => {
   dom.thumbnails.appendChild(t);
 });
 const thumbEls = $$('.thumb', dom.thumbnails);
+
+function syncSlideEffects(slideIndex) {
+  if (slideIndex === 2) {
+    if (typeof window.startBottleneckGravity === 'function') window.startBottleneckGravity();
+  } else {
+    if (typeof window.stopBottleneckGravity === 'function') window.stopBottleneckGravity();
+  }
+}
 
 function showSlide(n, dir = 0) {
   const total = State.total;
@@ -725,6 +1154,8 @@ function showSlide(n, dir = 0) {
   dom.nextBtn.disabled = next === total - 1;
   dom.navTitle.textContent = nextEl.dataset.title || '';
   thumbEls.forEach((t, i) => t.classList.toggle('active', i === next));
+
+  syncSlideEffects(next);
 
   setTimeout(() => animateCounters(nextEl), 150);
 
@@ -985,6 +1416,7 @@ slides.forEach((s, i) => {
 let touchStartX = 0, touchStartY = 0, touchActive = false;
 document.addEventListener('touchstart', (e) => {
   if (e.touches.length !== 1) return;
+  if (e.target.closest('#gravityBox')) return;
   touchStartX = e.touches[0].clientX;
   touchStartY = e.touches[0].clientY;
   touchActive = true;
@@ -1001,6 +1433,12 @@ document.addEventListener('touchend', (e) => {
   if (dx < 0) changeSlide(1);
   else changeSlide(-1);
 }, { passive: true });
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && State.current === 2) {
+    if (typeof window.startBottleneckGravity === 'function') window.startBottleneckGravity();
+  }
+});
 
 /* ============================================================
    HINT FADE
@@ -1077,8 +1515,10 @@ setTimeout(() => dom.hint.classList.add('fade'), 7000);
   thumbEls.forEach((t, i) => t.classList.toggle('active', i === start));
 
   initHackfx();
+  initBottleneckGravity();
   applyTheme(State.theme);
   initLocalQa();
+  syncSlideEffects(start);
 
   setTimeout(() => {
     animateCounters(slides[start]);
