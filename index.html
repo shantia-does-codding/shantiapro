@@ -445,6 +445,7 @@ const dom = {
   thumbnails: $('#thumbnails'),
   navTitle: $('#navTitle'),
   themeBtn: $('#themeBtn'),
+  themeMeta: document.querySelector('meta[name="theme-color"]'),
   hint: $('#hint'),
   swipeHint: $('#swipeHint'),
   canvas: $('#hackfx'),
@@ -556,8 +557,10 @@ imgModal.addEventListener('click', () => {
 function applyTheme(t) {
   document.documentElement.setAttribute('data-theme', t);
   dom.themeBtn.textContent = t === 'dark' ? '☾' : '☀';
+  if (dom.themeMeta) dom.themeMeta.setAttribute('content', t === 'dark' ? '#000000' : '#f6f8fb');
   try { localStorage.setItem('perfdeck-theme', t); } catch (e) {}
   State.theme = t;
+  if (typeof window.redrawHackfx === 'function') window.redrawHackfx();
   const activeSlide = dom.slides?.[State.current];
   if (State.charts.cpu) {
     State.charts.cpu.destroy();
@@ -587,6 +590,10 @@ function initHackfx() {
   let cols, rows, grid, mouseX = -9999, mouseY = -9999, t0 = performance.now();
   let lastDraw = 0;
 
+  function rgb() {
+    return State.theme === 'light' ? '37,99,235' : '59,130,246';
+  }
+
   function build() {
     canvas.width = window.innerWidth * dpr;
     canvas.height = window.innerHeight * dpr;
@@ -612,30 +619,15 @@ function initHackfx() {
   }, { passive: true });
   document.addEventListener('mouseleave', () => { mouseX = -9999; mouseY = -9999; }, { passive: true });
 
-  function drawStatic() {
-    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-    ctx.font = fontSize + 'px "Geist Mono", monospace';
-    ctx.textBaseline = 'top';
-    ctx.fillStyle = 'rgba(59,130,246,0.06)';
-    for (let y = 0; y < rows; y++) {
-      for (let x = 0; x < cols; x++) {
-        ctx.fillText(grid[y * cols + x].ch, x * spacing + 4, y * spacing + 4);
-      }
-    }
-  }
-
-  function frame(now) {
-    if (document.hidden || State.theme === 'light') {
-      requestAnimationFrame(frame);
-      return;
-    }
-    if (now - lastDraw < 65) {
-      requestAnimationFrame(frame);
-      return;
-    }
-    lastDraw = now;
-
+  function drawStatic(now = performance.now()) {
+    if (!grid) return;
     const t = now - t0;
+    const isLight = State.theme === 'light';
+    const baseAlpha = isLight ? 0.08 : 0.03;
+    const pulseAlpha = isLight ? 0.07 : 0.03;
+    const proxAlpha = isLight ? 0.72 : 0.85;
+    const colorRgb = rgb();
+
     ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
     ctx.font = fontSize + 'px "Geist Mono", monospace';
     ctx.textBaseline = 'top';
@@ -645,8 +637,7 @@ function initHackfx() {
     for (let y = 0; y < rows; y++) {
       const py = y * spacing + 4;
       for (let x = 0; x < cols; x++) {
-        const i = y * cols + x;
-        const cell = grid[i];
+        const cell = grid[y * cols + x];
         const px = x * spacing + 4;
 
         const pulse = 0.5 + 0.5 * Math.sin(t * 0.0008 + cell.phase);
@@ -660,15 +651,30 @@ function initHackfx() {
           }
         }
 
-        const alpha = 0.03 + pulse * 0.03 + prox * 0.85;
-        ctx.fillStyle = 'rgba(59,130,246,' + alpha.toFixed(3) + ')';
+        const alpha = baseAlpha + pulse * pulseAlpha + prox * proxAlpha;
+        ctx.fillStyle = `rgba(${colorRgb},${alpha.toFixed(3)})`;
         ctx.fillText(cell.ch, px, py);
 
-        if (Math.random() < 0.0008) {
+        if (!State.reduceMotion && Math.random() < 0.0008) {
           cell.ch = chars[(Math.random() * chars.length) | 0];
         }
       }
     }
+  }
+
+  window.redrawHackfx = () => drawStatic(performance.now());
+
+  function frame(now) {
+    if (document.hidden) {
+      requestAnimationFrame(frame);
+      return;
+    }
+    if (now - lastDraw < 65) {
+      requestAnimationFrame(frame);
+      return;
+    }
+    lastDraw = now;
+    drawStatic(now);
     requestAnimationFrame(frame);
   }
 
@@ -784,7 +790,6 @@ function animateCounters(slideEl) {
    CHART.JS
 ============================================================ */
 if (window.Chart) {
-  Chart.defaults.color = '#8a8a8a';
   Chart.defaults.font.family = 'Vazirmatn, Tahoma, sans-serif';
   Chart.defaults.font.size = 11;
 }
@@ -792,14 +797,15 @@ if (window.Chart) {
 function chartColors() {
   const isDark = State.theme === 'dark';
   return {
-    grid: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)',
-    text: isDark ? '#8a8a8a' : '#666',
+    grid: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.08)',
+    text: isDark ? '#8a8a8a' : '#475569',
     bg: isDark ? '#0a0a0a' : '#ffffff',
-    blue: '#3b82f6',
-    blue2: '#60a5fa',
-    green: '#22c55e',
-    amber: '#f59e0b',
-    red: '#ef4444',
+    blue: isDark ? '#3b82f6' : '#2563eb',
+    blue2: isDark ? '#60a5fa' : '#1d4ed8',
+    green: isDark ? '#22c55e' : '#16a34a',
+    amber: isDark ? '#f59e0b' : '#d97706',
+    red: isDark ? '#ef4444' : '#dc2626',
+    cache: isDark ? 'rgba(255,255,255,0.18)' : 'rgba(100,116,139,0.28)',
   };
 }
 
@@ -835,10 +841,10 @@ function initCpuChart() {
         legend: { display: false },
         tooltip: {
           backgroundColor: c.bg,
-          borderColor: 'rgba(59,130,246,.3)',
+          borderColor: 'rgba(59,130,246,.35)',
           borderWidth: 1,
           titleColor: c.text,
-          bodyColor: State.theme === 'dark' ? '#fafafa' : '#0a0a0a',
+          bodyColor: State.theme === 'dark' ? '#fafafa' : '#0f172a',
           padding: 10, cornerRadius: 8,
           callbacks: { label: (x) => ` ${x.parsed.y}%` }
         }
@@ -868,7 +874,7 @@ function initRamChart() {
       labels: ['استفاده‌شده', 'آزاد', 'Cache'],
       datasets: [{
         data: [65, 20, 15],
-        backgroundColor: [c.blue, c.green, 'rgba(255,255,255,0.15)'],
+        backgroundColor: [c.blue, c.green, c.cache],
         borderColor: c.bg,
         borderWidth: 3,
         hoverOffset: 8
@@ -892,10 +898,10 @@ function initRamChart() {
         },
         tooltip: {
           backgroundColor: c.bg,
-          borderColor: 'rgba(59,130,246,.3)',
+          borderColor: 'rgba(59,130,246,.35)',
           borderWidth: 1,
           titleColor: c.text,
-          bodyColor: State.theme === 'dark' ? '#fafafa' : '#0a0a0a',
+          bodyColor: State.theme === 'dark' ? '#fafafa' : '#0f172a',
           padding: 10, cornerRadius: 8,
           callbacks: { label: (x) => ` ${x.label}: ${x.parsed}%` }
         }
@@ -1070,8 +1076,8 @@ setTimeout(() => dom.hint.classList.add('fade'), 7000);
   dom.navTitle.textContent = slides[start].dataset.title || '';
   thumbEls.forEach((t, i) => t.classList.toggle('active', i === start));
 
-  applyTheme(State.theme);
   initHackfx();
+  applyTheme(State.theme);
   initLocalQa();
 
   setTimeout(() => {
