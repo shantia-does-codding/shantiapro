@@ -2,7 +2,7 @@
    RESET & CSS VARIABLES
 ============================================================ */
 :root {
-  --font-ui: 'Vazirmatn', Tahoma, 'Segoe UI', sans-serif;
+  --font-ui: 'B Nazanin', Tahoma, 'Segoe UI', sans-serif;
   --font-mono: 'Geist Mono', 'JetBrains Mono', Consolas, monospace;
 
   --bg: #000;
@@ -297,6 +297,118 @@ html[data-theme="light"] .qa-panel { box-shadow: 0 16px 36px rgba(15,23,42,.14);
   object-fit: contain;
   border-radius: var(--r-sm);
   margin: 0 auto;
+}
+
+/* ============================================================
+   BOTTLENECK GRAVITY SANDBOX (SLIDE 3)
+============================================================ */
+.bottleneck-stage {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 14px;
+  margin-top: 10px;
+  align-items: stretch;
+}
+.gravity-box {
+  position: relative;
+  height: 250px;
+  border-radius: var(--r);
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(15,23,42,.06);
+  user-select: none;
+}
+html[data-theme="dark"] .gravity-box {
+  background: radial-gradient(circle at center, #081224 0%, #030712 100%);
+}
+html[data-theme="light"] .gravity-box {
+  background: radial-gradient(circle at center, #ffffff 0%, #e9eff8 100%);
+}
+.gravity-box canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.gravity-hud-top {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 2;
+}
+.gravity-badge {
+  background: rgba(10, 10, 10, .75);
+  color: #fafafa;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: .72rem;
+  backdrop-filter: blur(6px);
+}
+html[data-theme="light"] .gravity-badge {
+  background: rgba(255, 255, 255, .88);
+  color: #0f172a;
+}
+.gravity-hud-bottom {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: rgba(10, 10, 10, .78);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sm);
+  padding: 6px 10px;
+  backdrop-filter: blur(6px);
+  z-index: 2;
+}
+html[data-theme="light"] .gravity-hud-bottom {
+  background: rgba(255, 255, 255, .9);
+}
+.gravity-ctrl-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .72rem;
+  color: var(--text-2);
+}
+.gravity-ctrl-group input[type="range"] {
+  width: 78px;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+.gravity-mini-btn {
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: .72rem;
+  font-weight: 500;
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
+  color: var(--text);
+  transition: border-color .15s var(--ease), background .15s var(--ease);
+}
+.gravity-mini-btn:hover {
+  border-color: var(--blue);
+  background: rgba(59,130,246,.14);
+}
+.bottleneck-stage .visual-frame {
+  margin-top: 0;
+  height: 250px;
+}
+.bottleneck-stage .visual-frame img {
+  max-height: 220px;
 }
 
 /* ============================================================
@@ -1009,7 +1121,10 @@ html[data-theme="dark"] .judge-eye {
   .slide-title { font-size: 1.35rem; margin-bottom: 18px; }
   .title-slide h1 { font-size: 1.7rem; }
   .flow-branches { grid-template-columns: repeat(2, 1fr); }
-  .two-col { grid-template-columns: 1fr; }
+  .two-col,
+  .bottleneck-stage { grid-template-columns: 1fr; }
+  .gravity-box { height: 220px; }
+  .bottleneck-stage .visual-frame { height: auto; }
   .nav { bottom: 62px; padding: 5px 10px; gap: 4px; }
   .nav .nav-title { display: none; }
   .nav button { width: 32px; height: 32px; font-size: .9rem; }
