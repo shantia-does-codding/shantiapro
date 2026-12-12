@@ -1,3 +1,6 @@
+/* ============================================================
+   RESET & CSS VARIABLES
+============================================================ */
 :root {
   --font-ui: 'Vazirmatn', Tahoma, 'Segoe UI', sans-serif;
   --font-mono: 'Geist Mono', 'JetBrains Mono', Consolas, monospace;
@@ -47,7 +50,6 @@ html[data-theme="light"] {
   --red: #dc2626;
 }
 
-/* ============ RESET & BASE ============ */
 *, *::before, *::after {
   margin: 0;
   padding: 0;
@@ -70,7 +72,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 a { color: inherit; text-decoration: none; }
 img, svg, canvas { display: block; max-width: 100%; }
 
-/* ============ HACKFX CANVAS (blue code grid) ============ */
+/* ============================================================
+   HACKFX CANVAS
+============================================================ */
 #hackfx {
   position: fixed; inset: 0; z-index: 0;
   width: 100%; height: 100%;
@@ -80,7 +84,9 @@ img, svg, canvas { display: block; max-width: 100%; }
 html[data-theme="light"] #hackfx { display: none; }
 @media (prefers-reduced-motion: reduce) { #hackfx { opacity: .25; } }
 
-/* ============ PROGRESS BAR ============ */
+/* ============================================================
+   PROGRESS BAR
+============================================================ */
 .progress-bar {
   position: fixed; top: 0; left: 0; height: 2px; width: 0%;
   background: var(--blue);
@@ -88,7 +94,9 @@ html[data-theme="light"] #hackfx { display: none; }
   z-index: 1000;
 }
 
-/* ============ LOCAL Q&A WIDGET (RIGHT SIDE) ============ */
+/* ============================================================
+   LOCAL Q&A WIDGET
+============================================================ */
 .qa-toggle-btn {
   position: fixed;
   top: 64px;
@@ -216,7 +224,9 @@ html[data-theme="light"] .qa-panel { box-shadow: 0 16px 36px rgba(0,0,0,.14); }
   color: var(--text-2);
 }
 
-/* ============ SLIDE ENGINE ============ */
+/* ============================================================
+   SLIDE ENGINE
+============================================================ */
 .slides-container { width: 100%; height: 100vh; position: relative; z-index: 10; }
 .slide {
   position: absolute; inset: 0;
@@ -234,7 +244,9 @@ html[data-theme="light"] .qa-panel { box-shadow: 0 16px 36px rgba(0,0,0,.14); }
 .slide::-webkit-scrollbar-track { background: transparent; }
 .slide::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 3px; }
 
-/* ============ SLIDE TITLE ============ */
+/* ============================================================
+   SLIDE TITLE
+============================================================ */
 .slide-title {
   font-size: 1.9rem; font-weight: 600;
   margin-bottom: 24px; padding-bottom: 14px;
@@ -248,7 +260,9 @@ html[data-theme="light"] .qa-panel { box-shadow: 0 16px 36px rgba(0,0,0,.14); }
   background: var(--blue);
 }
 
-/* ============ SLIDE VISUAL / MOCKUP FRAME ============ */
+/* ============================================================
+   SLIDE VISUAL / MOCKUP FRAME
+============================================================ */
 .visual-frame {
   background: var(--surface);
   border: 1px solid var(--line-2);
@@ -275,7 +289,9 @@ html[data-theme="light"] .qa-panel { box-shadow: 0 16px 36px rgba(0,0,0,.14); }
   margin: 0 auto;
 }
 
-/* ============ LIGHTBOX MODAL ============ */
+/* ============================================================
+   LIGHTBOX MODAL
+============================================================ */
 .img-modal {
   position: fixed;
   inset: 0;
@@ -301,7 +317,9 @@ html[data-theme="light"] .qa-panel { box-shadow: 0 16px 36px rgba(0,0,0,.14); }
   background: #0a0a0a;
 }
 
-/* ============ STAGGER ============ */
+/* ============================================================
+   STAGGER
+============================================================ */
 .slide.active .stagger {
   opacity: 0;
   animation: staggerIn .4s var(--ease-out) forwards;
@@ -321,28 +339,10 @@ html[data-theme="light"] .qa-panel { box-shadow: 0 16px 36px rgba(0,0,0,.14); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* ============ TITLE SLIDE ============ */
+/* ============================================================
+   TITLE SLIDE
+============================================================ */
 .title-slide { text-align: center; align-items: center; justify-content: center; }
-.title-slide .chip {
-  display: inline-flex; align-items: center; gap: 8px;
-  height: 26px; padding: 0 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(34,197,94,.25);
-  background: rgba(34,197,94,.06);
-  font: 500 12px/1 var(--font-ui);
-  color: var(--muted);
-  margin-bottom: 18px;
-}
-.title-slide .chip .dot {
-  width: 6px; height: 6px; border-radius: 50%;
-  background: var(--green);
-  box-shadow: 0 0 0 0 rgba(34,197,94,.55);
-  animation: onlinePulse 2.4s ease-out infinite;
-}
-@keyframes onlinePulse {
-  0% { box-shadow: 0 0 0 0 rgba(34,197,94,.55); }
-  70%, 100% { box-shadow: 0 0 0 6px rgba(34,197,94,0); }
-}
 .title-slide .hero-art {
   position: relative;
   display: inline-flex;
@@ -404,14 +404,14 @@ html[data-theme="light"] .qa-panel { box-shadow: 0 16px 36px rgba(0,0,0,.14); }
 .meta-item .label { font-size: .7rem; color: var(--dim); margin-bottom: 5px; letter-spacing: .02em; }
 .meta-item .value { font-size: .95rem; color: var(--text); font-weight: 600; }
 
-/* ============ CARDS ============ */
+/* ============================================================
+   CARDS
+============================================================ */
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 12px; margin-top: 16px;
 }
-.cards.cols-3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-.cards.cols-2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
 .card {
   background: var(--surface);
   padding: 18px;
@@ -425,7 +425,9 @@ html[data-theme="light"] .qa-panel { box-shadow: 0 16px 36px rgba(0,0,0,.14); }
 .card p { color: var(--muted); font-size: .88rem; line-height: 1.65; }
 .card code { font-family: var(--font-mono); color: var(--blue); font-size: .85em; }
 
-/* ============ CONTENT LIST ============ */
+/* ============================================================
+   CONTENT LIST
+============================================================ */
 ul.content-list { list-style: none; font-size: 1.02rem; line-height: 1.85; }
 ul.content-list li {
   margin-bottom: 9px; padding-right: 26px;
@@ -441,7 +443,9 @@ ul.content-list li:hover { color: var(--text); padding-right: 32px; }
 ul.content-list li strong { color: var(--text); font-weight: 600; }
 ul.content-list ul { font-size: .92rem; margin-top: 6px; }
 
-/* ============ HIGHLIGHT BOX ============ */
+/* ============================================================
+   HIGHLIGHT BOX
+============================================================ */
 .highlight-box {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -458,7 +462,9 @@ ul.content-list ul { font-size: .92rem; margin-top: 6px; }
 .highlight-box.danger { border-right-color: var(--red); }
 .highlight-box.danger strong { color: var(--red); }
 
-/* ============ TABLES ============ */
+/* ============================================================
+   TABLES
+============================================================ */
 .table-wrap {
   width: 100%;
   overflow-x: auto;
@@ -501,7 +507,9 @@ html[data-theme="light"] td code, html[data-theme="light"] th code {
   background: rgba(37,99,235,.08); color: var(--blue);
 }
 
-/* ============ BADGES ============ */
+/* ============================================================
+   BADGES
+============================================================ */
 .badge {
   display: inline-block;
   padding: 3px 10px;
@@ -514,9 +522,10 @@ html[data-theme="light"] td code, html[data-theme="light"] th code {
 .badge-warn     { color: var(--amber); border-color: rgba(245,158,11,.3); background: rgba(245,158,11,.06); }
 .badge-error    { color: var(--red);   border-color: rgba(239,68,68,.3);  background: rgba(239,68,68,.06); }
 .badge-critical { color: var(--blue-2);border-color: rgba(59,130,246,.3); background: rgba(59,130,246,.06); }
-.badge-cyan     { color: var(--blue-2);border-color: rgba(59,130,246,.3); background: rgba(59,130,246,.06); }
 
-/* ============ CODE BLOCK (terminal) ============ */
+/* ============================================================
+   CODE BLOCK
+============================================================ */
 .code-block {
   background: #050505;
   border: 1px solid var(--line);
@@ -541,13 +550,11 @@ html[data-theme="light"] .code-block { background: #0a0a0a; color: #d4d4d4; }
 .code-block .comment { color: var(--dim); font-style: italic; }
 .code-block .cmd     { color: var(--blue-2); font-weight: 500; }
 .code-block .str     { color: var(--green); }
-.code-block .kwd     { color: var(--blue); font-weight: 500; }
 .code-block .num     { color: var(--amber); }
-.code-block .fn      { color: var(--blue-2); }
-.code-block .punc    { color: var(--muted); }
-.code-block .var     { color: var(--text-2); }
 
-/* ============ METRIC CARDS ============ */
+/* ============================================================
+   METRIC CARDS
+============================================================ */
 .metric-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
@@ -577,7 +584,9 @@ html[data-theme="light"] .code-block { background: #0a0a0a; color: #d4d4d4; }
 }
 .metric .metric-note { font-size: .75rem; color: var(--dim); }
 
-/* ============ GAUGES ============ */
+/* ============================================================
+   GAUGES
+============================================================ */
 .gauge-wrap {
   display: flex; flex-direction: column; align-items: center; gap: 6px;
   background: var(--surface);
@@ -615,7 +624,9 @@ html[data-theme="light"] .code-block { background: #0a0a0a; color: #d4d4d4; }
   direction: ltr;
 }
 
-/* ============ CHARTS ============ */
+/* ============================================================
+   CHARTS
+============================================================ */
 .chart-container {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -635,7 +646,9 @@ html[data-theme="light"] .code-block { background: #0a0a0a; color: #d4d4d4; }
   direction: ltr; letter-spacing: .03em;
 }
 
-/* ============ FLOWCHART ============ */
+/* ============================================================
+   FLOWCHART
+============================================================ */
 .flowchart {
   display: flex; flex-direction: column;
   align-items: center; gap: 10px;
@@ -653,7 +666,6 @@ html[data-theme="light"] .code-block { background: #0a0a0a; color: #d4d4d4; }
 }
 .flow-node:hover { border-color: var(--blue); background: var(--surface-2); color: var(--text); }
 .flow-node.start { border-color: rgba(34,197,94,.4); }
-.flow-node.end { border-color: var(--blue); }
 .flow-node.warn { border-color: rgba(245,158,11,.4); }
 .flow-arrow {
   color: var(--dim); font-size: 1.2rem;
@@ -682,11 +694,14 @@ html[data-theme="light"] .code-block { background: #0a0a0a; color: #d4d4d4; }
   margin-bottom: 6px; font-size: .92rem;
 }
 
-/* ============ TWO / THREE COLUMN ============ */
+/* ============================================================
+   TWO COLUMN
+============================================================ */
 .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 12px; align-items: start; }
-.three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 12px; }
 
-/* ============ NAV ============ */
+/* ============================================================
+   NAV
+============================================================ */
 .nav {
   position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%);
   display: flex; gap: 6px; align-items: center;
@@ -729,7 +744,9 @@ html[data-theme="light"] .nav { background: rgba(255,255,255,.97); box-shadow: 0
   margin: 0 2px;
 }
 
-/* ============ THUMBNAILS ============ */
+/* ============================================================
+   THUMBNAILS
+============================================================ */
 .thumbnails {
   position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
   display: flex; gap: 4px;
@@ -752,7 +769,9 @@ html[data-theme="light"] .thumbnails { background: rgba(255,255,255,.97); }
 .thumb:hover { background: var(--muted); transform: scale(1.3); }
 .thumb.active { background: var(--blue); width: 22px; border-radius: 4px; }
 
-/* ============ HINT / KBD ============ */
+/* ============================================================
+   HINT / KBD
+============================================================ */
 .hint {
   position: fixed; top: 16px; left: 16px;
   color: var(--dim); font-size: .72rem;
@@ -779,7 +798,9 @@ html[data-theme="light"] .hint { background: rgba(255,255,255,.97); }
 }
 .hint .sep { color: var(--line-3); }
 
-/* ============ THEME TOGGLE ============ */
+/* ============================================================
+   THEME TOGGLE
+============================================================ */
 .theme-btn {
   position: fixed; top: 16px; right: 16px;
   width: 38px; height: 38px;
@@ -794,7 +815,9 @@ html[data-theme="light"] .hint { background: rgba(255,255,255,.97); }
 html[data-theme="light"] .theme-btn { background: rgba(255,255,255,.97); }
 .theme-btn:hover { background: var(--surface-2); border-color: var(--line-3); color: var(--text); }
 
-/* ============ GRID OVERVIEW ============ */
+/* ============================================================
+   GRID OVERVIEW
+============================================================ */
 .grid-overview .slides-container {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -829,7 +852,9 @@ html[data-theme="light"] .theme-btn { background: rgba(255,255,255,.97); }
 .grid-overview .qa-toggle-btn,
 .grid-overview .qa-panel { opacity: .3; pointer-events: none; }
 
-/* ============ SWIPE HINT ============ */
+/* ============================================================
+   SWIPE HINT
+============================================================ */
 .swipe-hint {
   position: fixed; bottom: 170px; left: 50%; transform: translateX(-50%);
   color: var(--dim); font-size: .72rem;
@@ -838,59 +863,9 @@ html[data-theme="light"] .theme-btn { background: rgba(255,255,255,.97); }
 }
 .swipe-hint.show { opacity: .7; }
 
-/* ============ PILL ROW ============ */
-.pill-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-
-/* ============ STEP LIST ============ */
-.steps { counter-reset: step; list-style: none; margin-top: 14px; }
-.steps li {
-  counter-increment: step;
-  position: relative;
-  padding: 14px 56px 14px 14px;
-  margin-bottom: 8px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  transition: border-color .2s var(--ease), background .2s var(--ease);
-  line-height: 1.7; font-size: .92rem;
-  color: var(--text-2);
-}
-.steps li::before {
-  content: counter(step);
-  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
-  width: 28px; height: 28px; border-radius: 50%;
-  background: transparent;
-  border: 1px solid var(--line-2);
-  color: var(--muted);
-  display: flex; align-items: center; justify-content: center;
-  font-weight: 600; font-family: var(--font-mono); font-size: .82rem;
-}
-.steps li:hover { border-color: var(--line-3); background: var(--surface-2); }
-.steps li:hover::before { border-color: var(--blue); color: var(--blue); }
-.steps li strong { color: var(--text); font-weight: 600; }
-
-/* ============ KPI STATS ============ */
-.kpi-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 10px; margin-top: 14px;
-}
-.kpi {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  padding: 16px; text-align: center;
-  transition: border-color .2s var(--ease), background .2s var(--ease);
-}
-.kpi:hover { border-color: var(--line-3); background: var(--surface-2); }
-.kpi .kpi-num {
-  font-family: var(--font-mono);
-  font-size: 1.6rem; font-weight: 600;
-  color: var(--blue-2); direction: ltr;
-}
-.kpi .kpi-lbl { font-size: .76rem; color: var(--dim); margin-top: 4px; }
-
-/* ============ JUDGING EYE WIDGET ============ */
+/* ============================================================
+   JUDGING EYE
+============================================================ */
 .judge-eye {
   position: fixed;
   bottom: 20px;
@@ -983,13 +958,38 @@ html[data-theme="dark"] .judge-eye {
   transform: scaleY(1);
 }
 
-/* ============ RESPONSIVE ============ */
+/* ============================================================
+   KPI STATS
+============================================================ */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px; margin-top: 14px;
+}
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 16px; text-align: center;
+  transition: border-color .2s var(--ease), background .2s var(--ease);
+}
+.kpi:hover { border-color: var(--line-3); background: var(--surface-2); }
+.kpi .kpi-num {
+  font-family: var(--font-mono);
+  font-size: 1.6rem; font-weight: 600;
+  color: var(--blue-2); direction: ltr;
+}
+.kpi .kpi-lbl { font-size: .76rem; color: var(--dim); margin-top: 4px; }
+
+/* ============================================================
+   RESPONSIVE
+============================================================ */
 @media (max-width: 900px) {
   .slide { padding: 40px 22px 155px; }
   .slide-title { font-size: 1.35rem; margin-bottom: 18px; }
   .title-slide h1 { font-size: 1.7rem; }
   .flow-branches { grid-template-columns: repeat(2, 1fr); }
-  .two-col, .three-col { grid-template-columns: 1fr; }
+  .two-col { grid-template-columns: 1fr; }
   .nav { bottom: 62px; padding: 5px 10px; gap: 4px; }
   .nav .nav-title { display: none; }
   .nav button { width: 32px; height: 32px; font-size: .9rem; }
@@ -1019,7 +1019,6 @@ html[data-theme="dark"] .judge-eye {
   .kpi-row { grid-template-columns: 1fr 1fr; }
 }
 
-/* ============ REDUCED MOTION ============ */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: .01ms !important;
