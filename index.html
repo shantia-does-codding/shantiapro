@@ -456,66 +456,32 @@ const dom = {
 };
 
 /* ============================================================
-   LOCAL Q&A DATA (10 QUESTIONS & ANSWERS)
+   LOCAL Q&A DATA
 ============================================================ */
 const LOCAL_QA = [
-  {
-    q: '۱. تفاوت مانیتورینگ واکنشی و پیش‌گیرانه چیست؟',
-    a: 'واکنشی بعد از بروز مشکل و شکایت کاربر انجام می‌شود؛ پیش‌گیرانه با پایش مستمر آستانه‌ها (مثل CPU بالای ۸۰٪ یا RAM آزاد زیر ۱۰٪) جلوی خرابی و کندی را قبل از وقوع می‌گیرد.'
-  },
-  {
-    q: '۲. گلوگاه (Bottleneck) دقیقاً چه زمانی رخ می‌دهد؟',
-    a: 'وقتی یک منبع کلیدی (CPU، RAM، Disk یا Network) به سقف ظرفیت خود برسد و سرعت کل سیستم را محدود کند، حتی اگر بقیه منابع هنوز ظرفیت خالی داشته باشند.'
-  },
-  {
-    q: '۳. چه زمانی از Task Manager و چه زمانی از perfmon استفاده کنیم؟',
-    a: 'Task Manager (Ctrl+Shift+Esc) برای بررسی سریع و زنده پروسه‌ها و منابع مناسب است؛ Performance Monitor (perfmon) برای ثبت لاگ تاریخی (BLG/CSV) و تحلیل روند در بازه‌های زمانی طولانی‌تر به کار می‌رود.'
-  },
-  {
-    q: '۴. مزیت اصلی Resource Monitor نسبت به Task Manager چیست؟',
-    a: 'در Resource Monitor (resmon) می‌توان جزئیات دقیق‌تری مثل Wait Chain در CPU، Hard Faults در حافظه، فایل‌های در حال خواندن/نوشتن در دیسک و اتصالات TCP در شبکه را بررسی کرد.'
-  },
-  {
-    q: '۵. آستانه هشدار گلوگاه CPU چیست و علل رایج آن کدام‌اند؟',
-    a: 'مصرف بالای ۸۰٪ به‌مدت بیش از ۵ دقیقه یا صف پردازشی بالای ۲ برابر تعداد هسته‌ها نشانه فشار CPU است. علل رایج: حلقه بی‌پایان، بدافزار ماینینگ، درایور مشکل‌دار یا پروسه‌های سنگین.'
-  },
-  {
-    q: '۶. چطور کمبود RAM را در ویندوز تشخیص دهیم؟',
-    a: 'وقتی Available MBytes زیر ۱۰٪ کل RAM بیاید، Hard Faults مداوم بالا باشد یا Pages/sec از حدود ۱۰۰۰ عبور کند، سیستم به Page File روی دیسک فشار می‌آورد و جابه‌جایی بین برنامه‌ها کند می‌شود.'
-  },
-  {
-    q: '۷. تأخیر عادی و غیرعادی دیسک در HDD و SSD چقدر است؟',
-    a: 'در HDD تأخیر بالای ۲۵ms و در SSD تأخیر بالای ۱۰ms غیرعادی محسوب می‌شود؛ همچنین صف دیسک (Disk Queue) بالای ۲× و پر بودن دیسک بالای ۹۰٪ یا اسکن آنتی‌ویروس و بدافزار باعث کندی می‌شوند.'
-  },
-  {
-    q: '۸. در عیب‌یابی شبکه چه شاخص‌ها و دستوراتی مهم هستند؟',
-    a: 'شاخص‌های Bytes Total/sec، Output Queue، Packets Errors و Discard Rate مهم‌اند و دستورهای ping، tracert، netstat -ano و Get-NetAdapterStatistics مسیر، پینگ و وضعیت آداپتور را مشخص می‌کنند.'
-  },
-  {
-    q: '۹. Event Viewer چه کمکی به perfmon می‌کند و Event ID 41 یعنی چه؟',
-    a: 'perfmon نشان می‌دهد چه شاخصی بالا رفته، اما Event Viewer (eventvwr.msc) علت رویداد را در لاگ‌ها ثبت می‌کند. مثلاً Event ID 41 (Kernel-Power) خاموشی یا ریست غیرمنتظره سیستم را نشان می‌دهد.'
-  },
-  {
-    q: '۱۰. ترتیب پیشنهادی در سناریوی «سیستم کند شده» چیست؟',
-    a: 'ابتدا با Task Manager منبع اشباع‌شده را پیدا کنید، سپس با ابزار تخصصی همان بخش (resmon، دستورات شبکه یا perfmon) و Event Viewer علت را ریشه‌یابی کرده و پس از اصلاح، نتیجه را مجدداً بسنجید.'
-  }
+  { q: '۱. تفاوت مانیتورینگ واکنشی و پیش‌گیرانه چیست؟', a: 'واکنشی بعد از بروز مشکل و شکایت کاربر انجام می‌شود؛ پیش‌گیرانه با پایش مستمر آستانه‌ها (مثل CPU بالای ۸۰٪ یا RAM آزاد زیر ۱۰٪) جلوی خرابی و کندی را قبل از وقوع می‌گیرد.' },
+  { q: '۲. گلوگاه (Bottleneck) دقیقاً چه زمانی رخ می‌دهد؟', a: 'وقتی یک منبع کلیدی (CPU، RAM، Disk یا Network) به سقف ظرفیت خود برسد و سرعت کل سیستم را محدود کند، حتی اگر بقیه منابع هنوز ظرفیت خالی داشته باشند.' },
+  { q: '۳. چه زمانی از Task Manager و چه زمانی از perfmon استفاده کنیم؟', a: 'Task Manager (Ctrl+Shift+Esc) برای بررسی سریع و زنده پروسه‌ها و منابع مناسب است؛ Performance Monitor (perfmon) برای ثبت لاگ تاریخی (BLG/CSV) و تحلیل روند در بازه‌های زمانی طولانی‌تر به کار می‌رود.' },
+  { q: '۴. مزیت اصلی Resource Monitor نسبت به Task Manager چیست؟', a: 'در Resource Monitor (resmon) می‌توان جزئیات دقیق‌تری مثل Wait Chain در CPU، Hard Faults در حافظه، فایل‌های در حال خواندن/نوشتن در دیسک و اتصالات TCP در شبکه را بررسی کرد.' },
+  { q: '۵. آستانه هشدار گلوگاه CPU چیست و علل رایج آن کدام‌اند؟', a: 'مصرف بالای ۸۰٪ به‌مدت بیش از ۵ دقیقه یا صف پردازشی بالای ۲ برابر تعداد هسته‌ها نشانه فشار CPU است. علل رایج: حلقه بی‌پایان، بدافزار ماینینگ، درایور مشکل‌دار یا پروسه‌های سنگین.' },
+  { q: '۶. چطور کمبود RAM را در ویندوز تشخیص دهیم؟', a: 'وقتی Available MBytes زیر ۱۰٪ کل RAM بیاید، Hard Faults مداوم بالا باشد یا Pages/sec از حدود ۱۰۰۰ عبور کند، سیستم به Page File روی دیسک فشار می‌آورد و جابه‌جایی بین برنامه‌ها کند می‌شود.' },
+  { q: '۷. تأخیر عادی و غیرعادی دیسک در HDD و SSD چقدر است؟', a: 'در HDD تأخیر بالای ۲۵ms و در SSD تأخیر بالای ۱۰ms غیرعادی محسوب می‌شود؛ همچنین صف دیسک (Disk Queue) بالای ۲× و پر بودن دیسک بالای ۹۰٪ یا اسکن آنتی‌ویروس و بدافزار باعث کندی می‌شوند.' },
+  { q: '۸. در عیب‌یابی شبکه چه شاخص‌ها و دستوراتی مهم هستند؟', a: 'شاخص‌های Bytes Total/sec، Output Queue، Packets Errors و Discard Rate مهم‌اند و دستورهای ping، tracert، netstat -ano و Get-NetAdapterStatistics مسیر، پینگ و وضعیت آداپتور را مشخص می‌کنند.' },
+  { q: '۹. Event Viewer چه کمکی به perfmon می‌کند و Event ID 41 یعنی چه؟', a: 'perfmon نشان می‌دهد چه شاخصی بالا رفته، اما Event Viewer (eventvwr.msc) علت رویداد را در لاگ‌ها ثبت می‌کند. مثلاً Event ID 41 (Kernel-Power) خاموشی یا ریست غیرمنتظره سیستم را نشان می‌دهد.' },
+  { q: '۱۰. ترتیب پیشنهادی در سناریوی «سیستم کند شده» چیست؟', a: 'ابتدا با Task Manager منبع اشباع‌شده را پیدا کنید، سپس با ابزار تخصصی همان بخش (resmon، دستورات شبکه یا perfmon) و Event Viewer علت را ریشه‌یابی کرده و پس از اصلاح، نتیجه را مجدداً بسنجید.' }
 ];
 
 function initLocalQa() {
   if (!dom.qaList || !dom.qaBody || !dom.qaPanel || !dom.qaToggleBtn) return;
-
   dom.qaList.innerHTML = '';
-
   LOCAL_QA.forEach((item, idx) => {
     const wrap = document.createElement('div');
     wrap.className = 'qa-item';
-
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'qa-btn';
     btn.textContent = item.q;
     btn.setAttribute('aria-expanded', 'false');
-
     const ansId = `qa-ans-${idx}`;
     const ans = document.createElement('div');
     ans.className = 'qa-answer';
@@ -523,18 +489,13 @@ function initLocalQa() {
     ans.hidden = true;
     ans.textContent = item.a;
     btn.setAttribute('aria-controls', ansId);
-
     btn.addEventListener('click', () => {
       const willOpen = ans.hidden;
-
-      dom.qaList.querySelectorAll('.qa-answer').forEach((el) => {
-        el.hidden = true;
-      });
+      dom.qaList.querySelectorAll('.qa-answer').forEach((el) => { el.hidden = true; });
       dom.qaList.querySelectorAll('.qa-btn').forEach((b) => {
         b.classList.remove('active');
         b.setAttribute('aria-expanded', 'false');
       });
-
       if (willOpen) {
         ans.hidden = false;
         btn.classList.add('active');
@@ -542,7 +503,6 @@ function initLocalQa() {
         btn.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       }
     });
-
     wrap.appendChild(btn);
     wrap.appendChild(ans);
     dom.qaList.appendChild(wrap);
@@ -553,17 +513,14 @@ function initLocalQa() {
     dom.qaPanel.setAttribute('aria-hidden', String(!open));
     dom.qaToggleBtn.setAttribute('aria-expanded', String(open));
   }
-
   dom.qaToggleBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     setQaOpen(!dom.qaPanel.classList.contains('open'));
   });
-
   dom.qaCloseBtn?.addEventListener('click', (e) => {
     e.stopPropagation();
     setQaOpen(false);
   });
-
   document.addEventListener('click', (e) => {
     if (!dom.qaPanel.classList.contains('open')) return;
     if (!dom.qaPanel.contains(e.target) && !dom.qaToggleBtn.contains(e.target)) {
@@ -589,7 +546,6 @@ $$('.visual-frame img').forEach(img => {
     imgModal.classList.add('open');
   });
 });
-
 imgModal.addEventListener('click', () => {
   imgModal.classList.remove('open');
 });
@@ -602,7 +558,6 @@ function applyTheme(t) {
   dom.themeBtn.textContent = t === 'dark' ? '☾' : '☀';
   try { localStorage.setItem('perfdeck-theme', t); } catch (e) {}
   State.theme = t;
-
   const activeSlide = dom.slides?.[State.current];
   if (State.charts.cpu) {
     State.charts.cpu.destroy();
@@ -619,7 +574,7 @@ function toggleTheme() { applyTheme(State.theme === 'dark' ? 'light' : 'dark'); 
 dom.themeBtn.addEventListener('click', toggleTheme);
 
 /* ============================================================
-   HACKFX — blue code grid that lights up near the mouse
+   HACKFX CANVAS
 ============================================================ */
 function initHackfx() {
   const canvas = dom.canvas;
